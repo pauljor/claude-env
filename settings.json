@@ -49,7 +49,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python \"C:/Users/User/.claude/hooks/block_secrets.py\"",
+            "command": "python \"$HOME/.claude/hooks/block_secrets.py\"",
             "timeout": 10,
             "statusMessage": "Checking for secrets..."
           }
@@ -59,7 +59,7 @@
   },
   "statusLine": {
     "type": "command",
-    "command": "powershell -NoProfile -ExecutionPolicy Bypass -File C:/Users/User/.claude/statusline.ps1",
+    "command": "powershell -NoProfile -ExecutionPolicy Bypass -File \"$HOME/.claude/statusline.ps1\"",
     "refreshInterval": 10
   },
   "enabledPlugins": {

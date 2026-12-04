@@ -42,7 +42,12 @@ function Format-TimeLeft($epochSeconds) {
 function Get-AccountLabel {
     $file = Join-Path $env:USERPROFILE '.claude.json'
     if (Test-Path $file) {
-        $email = (Get-Content $file -Raw | ConvertFrom-Json).oauthAccount.emailAddress
+        $raw = Get-Content $file -Raw
+        $email = $null
+        try { $email = ($raw | ConvertFrom-Json -ErrorAction Stop).oauthAccount.emailAddress } catch {}
+        # Windows PowerShell 5.1 rejects .claude.json when "projects" holds two keys that differ only in
+        # case (D:/x and d:/x), so fall back to reading the email straight from the oauthAccount block.
+        if (-not $email -and $raw -match '"oauthAccount"\s*:\s*\{[^}]*?"emailAddress"\s*:\s*"([^"]+)"') { $email = $Matches[1] }
         if ($email) { return $email }
     }
     return 'Claude Code'

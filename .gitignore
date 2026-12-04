@@ -30,7 +30,6 @@ telemetry/
 
 # Backups and scratch
 *.bak-*
-git add.txt
 
 # Account-synced skill bundles (machine-specific)
 skills/synced/

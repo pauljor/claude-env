@@ -1,0 +1,33 @@
+# Credentials
+.credentials.json
+
+# Caches, locks and runtime state
+cache/
+daemon/
+daemon.lock
+daemon.log
+daemon.status.json
+.last-cleanup
+.last-update-result.json
+gh-pr-status-cache.json
+mcp-needs-auth-cache.json
+state/
+jobs/
+ide/
+chrome/
+backups/
+plugins/
+
+# History, sessions and logs
+history.jsonl
+projects/
+sessions/
+session-env/
+shell-snapshots/
+file-history/
+paste-cache/
+telemetry/
+
+# Backups and scratch
+*.bak-*
+git add.txt

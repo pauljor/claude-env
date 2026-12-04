@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Report Title</title>
+<!-- Starter template for the html-report skill. Replace the sample content, delete unused components. -->
+<style>
+  :root {
+    --bg: #f6f7f9; --surface: #ffffff; --surface-2: #eef1f5; --text: #1b2430; --muted: #5b6776;
+    --border: #d9dfe7; --accent: #2563eb; --accent-soft: #dbe7ff;
+    --ok: #15803d; --ok-soft: #dcf5e4; --warn: #b45309; --warn-soft: #fdecc8;
+    --bad: #b91c1c; --bad-soft: #fde0e0; --idle: #64748b; --idle-soft: #e6eaf0;
+    --code-bg: #eef1f5; --shadow: 0 1px 2px rgba(16,24,40,.06), 0 1px 3px rgba(16,24,40,.08);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0f141a; --surface: #171e27; --surface-2: #1f2832; --text: #e6ebf2; --muted: #9aa7b7;
+      --border: #2b3644; --accent: #6ea0ff; --accent-soft: #1d2f55;
+      --ok: #4ade80; --ok-soft: #123222; --warn: #fbbf24; --warn-soft: #3a2c0c;
+      --bad: #f87171; --bad-soft: #3d1717; --idle: #94a3b8; --idle-soft: #232d3a;
+      --code-bg: #1f2832; --shadow: none;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0f141a; --surface: #171e27; --surface-2: #1f2832; --text: #e6ebf2; --muted: #9aa7b7;
+    --border: #2b3644; --accent: #6ea0ff; --accent-soft: #1d2f55;
+    --ok: #4ade80; --ok-soft: #123222; --warn: #fbbf24; --warn-soft: #3a2c0c;
+    --bad: #f87171; --bad-soft: #3d1717; --idle: #94a3b8; --idle-soft: #232d3a;
+    --code-bg: #1f2832; --shadow: none;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--text); overflow-wrap: anywhere;
+         font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  a { color: var(--accent); }
+  code { background: var(--code-bg); padding: 1px 6px; border-radius: 5px; font-size: .88em;
+         font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 16px 64px; }
+  header.hero { padding: 36px 0 20px; }
+  .eyebrow { color: var(--muted); font-size: .85rem; letter-spacing: .06em; text-transform: uppercase; }
+  h1 { margin: 6px 0 8px; font-size: clamp(1.7rem, 4vw, 2.4rem); line-height: 1.15; }
+  .lede { color: var(--muted); max-width: 70ch; margin: 0; }
+  nav.toc { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--border);
+            padding: 8px 0; margin: 0 -16px 8px; }
+  nav.toc .row { display: flex; gap: 6px; overflow-x: auto; padding: 0 16px; }
+  nav.toc a { white-space: nowrap; text-decoration: none; color: var(--text); background: var(--surface);
+              border: 1px solid var(--border); border-radius: 999px; padding: 4px 12px; font-size: .88rem; }
+  nav.toc a:hover, nav.toc a:focus-visible { border-color: var(--accent); color: var(--accent); }
+  section { margin-top: 40px; scroll-margin-top: 56px; }
+  h2 { font-size: 1.35rem; margin: 0 0 4px; }
+  h2 .num { color: var(--accent); margin-right: 8px; }
+  .sub { color: var(--muted); margin: 0 0 16px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; box-shadow: var(--shadow); }
+  .grid { display: grid; gap: 12px; } .grid > * { min-width: 0; }
+  .kpis { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+  .two { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+  .kpi .v { font-size: 2rem; font-weight: 700; line-height: 1.1; } .kpi .l { color: var(--muted); font-size: .88rem; margin-top: 2px; }
+  .kpi.ok .v { color: var(--ok); } .kpi.bad .v { color: var(--bad); } .kpi.accent .v { color: var(--accent); }
+  .badge { display: inline-block; font-size: .78rem; font-weight: 600; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
+  .b-ok { background: var(--ok-soft); color: var(--ok); } .b-warn { background: var(--warn-soft); color: var(--warn); }
+  .b-bad { background: var(--bad-soft); color: var(--bad); } .b-idle { background: var(--idle-soft); color: var(--idle); }
+  .b-info { background: var(--accent-soft); color: var(--accent); }
+  .diagram { overflow-x: auto; }
+  .diagram svg { display: block; width: 100%; min-width: 680px; height: auto; }
+  .diagram text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; fill: var(--text); font-size: 14px; }
+  .diagram .t-muted { fill: var(--muted); font-size: 12.5px; } .diagram .t-b { font-weight: 700; }
+  .diagram .box { fill: var(--surface); stroke: var(--border); stroke-width: 1.5; }
+  .diagram .box-acc { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.5; }
+  .diagram .box-ok { fill: var(--ok-soft); stroke: var(--ok); stroke-width: 1.5; }
+  .diagram .box-warn { fill: var(--warn-soft); stroke: var(--warn); stroke-width: 1.5; }
+  .diagram .box-bad { fill: var(--bad-soft); stroke: var(--bad); stroke-width: 1.5; }
+  .diagram .box-idle { fill: var(--idle-soft); stroke: var(--idle); stroke-width: 1.5; }
+  .diagram .line { stroke: var(--muted); stroke-width: 1.6; fill: none; } .diagram .line-acc { stroke: var(--accent); stroke-width: 2; fill: none; }
+  .diagram .dash { stroke-dasharray: 5 4; } .diagram .arrow-fill { fill: var(--muted); } .diagram .arrow-acc { fill: var(--accent); }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 10px; color: var(--muted); font-size: .88rem; }
+  .legend i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  table { width: 100%; border-collapse: collapse; font-size: .93rem; } .tablewrap { overflow-x: auto; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: .82rem; text-transform: uppercase; letter-spacing: .04em; }
+  tr:last-child td { border-bottom: 0; }
+  .chip { display: inline-block; background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px;
+          padding: 1px 8px; margin: 2px 4px 2px 0; font-size: .82rem; font-family: ui-monospace, Consolas, monospace; }
+  .bars .row { display: grid; grid-template-columns: 110px 1fr 120px; gap: 10px; align-items: center; margin: 10px 0; }
+  .bars .track { background: var(--bad-soft); border-radius: 6px; height: 22px; overflow: hidden; display: flex; }
+  .bars .pass { background: var(--ok); height: 100%; } .bars .nums { font-size: .88rem; color: var(--muted); text-align: right; }
+  .hbar .row { display: grid; grid-template-columns: 190px 1fr 36px; gap: 10px; align-items: center; margin: 8px 0; font-size: .92rem; }
+  .hbar .track { background: var(--surface-2); border-radius: 5px; height: 14px; } .hbar .fill { background: var(--accent); height: 100%; border-radius: 5px; }
+  .steps { list-style: none; margin: 0; padding: 0; counter-reset: s; }
+  .steps li { position: relative; padding: 0 0 18px 46px; counter-increment: s; }
+  .steps li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 30px; height: 30px; border-radius: 50%;
+                      background: var(--accent-soft); color: var(--accent); font-weight: 700; display: grid; place-items: center; }
+  .steps li::after { content: ""; position: absolute; left: 14px; top: 32px; bottom: 2px; width: 2px; background: var(--border); }
+  .steps li:last-child::after { display: none; } .steps b { display: block; } .steps span { color: var(--muted); font-size: .93rem; }
+  .risk { display: grid; grid-template-columns: auto 1fr; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .risk:last-child { border-bottom: 0; } .risk p { margin: 2px 0 0; color: var(--muted); font-size: .93rem; }
+  .risk > .badge { align-self: start; height: fit-content; min-width: 64px; text-align: center; }
+  .callout { border-left: 4px solid var(--bad); background: var(--bad-soft); padding: 12px 14px; border-radius: 8px; margin: 12px 0 0; }
+  .callout.info { border-color: var(--accent); background: var(--accent-soft); }
+  details { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; margin: 8px 0; }
+  summary { cursor: pointer; font-weight: 600; }
+  .check { list-style: none; padding: 0; margin: 0; }
+  .check li { padding: 8px 0 8px 30px; position: relative; border-bottom: 1px solid var(--border); }
+  .check li:last-child { border-bottom: 0; }
+  .check li::before { content: ""; position: absolute; left: 4px; top: 12px; width: 15px; height: 15px; border-radius: 4px; border: 2px solid var(--idle); }
+  .check li.done::before { background: var(--ok); border-color: var(--ok); }
+  .check li.done::after { content: ""; position: absolute; left: 9px; top: 15px; width: 4px; height: 8px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+  footer { margin-top: 48px; color: var(--muted); font-size: .85rem; border-top: 1px solid var(--border); padding-top: 14px; }
+  .toggle { float: right; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 5px 12px; cursor: pointer; font-size: .85rem; }
+  @media (max-width: 640px) { .bars .row { grid-template-columns: 1fr; gap: 4px; } .bars .nums { text-align: left; } .hbar .row { grid-template-columns: 1fr 1fr 28px; } }
+  @media print { nav.toc, .toggle { display: none; } body { background: #fff; } section { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <button class="toggle" id="themeBtn" type="button" aria-label="Toggle light or dark theme">Theme</button>
+  <div class="eyebrow">Report type &middot; YYYY-MM-DD</div>
+  <h1>Report title</h1>
+  <p class="lede">Two sentences that state the outcome: what was done and what is still open.</p>
+  <p class="sub" style="margin-top:10px">Scope: author, systems or folders covered.</p>
+</header>
+
+<nav class="toc" aria-label="Sections"><div class="row">
+  <a href="#glance">At a glance</a><a href="#flow">Flow</a><a href="#details">Details</a><a href="#risks">Risks</a><a href="#next">Next steps</a>
+</div></nav>
+
+<section id="glance">
+  <h2><span class="num">1</span>At a glance</h2>
+  <p class="sub">The whole story in one screen.</p>
+  <div class="grid kpis">
+    <div class="card kpi accent"><div class="v">0</div><div class="l">key figure label</div></div>
+    <div class="card kpi ok"><div class="v">0</div><div class="l">good figure label</div></div>
+    <div class="card kpi bad"><div class="v">0</div><div class="l">problem figure label</div></div>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <ol class="steps">
+      <li><b>Step or piece of work</b><span>One line of what happened.</span></li>
+      <li><b>Next step</b><span>One line of what happened.</span></li>
+    </ol>
+  </div>
+</section>
+
+<section id="flow">
+  <h2><span class="num">2</span>How it fits together</h2>
+  <p class="sub">One-line takeaway for this diagram.</p>
+  <div class="card diagram">
+    <svg viewBox="0 0 960 150" role="img" aria-label="Describe the flow in one sentence">
+      <defs><marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker></defs>
+      <rect class="box" x="10" y="30" width="250" height="90" rx="10"/><text class="t-b" x="135" y="68" text-anchor="middle">Input</text><text class="t-muted" x="135" y="90" text-anchor="middle">where it comes from</text>
+      <rect class="box-acc" x="355" y="30" width="250" height="90" rx="10"/><text class="t-b" x="480" y="68" text-anchor="middle">Step</text><text class="t-muted" x="480" y="90" text-anchor="middle">what happens</text>
+      <rect class="box-ok" x="700" y="30" width="250" height="90" rx="10"/><text class="t-b" x="825" y="68" text-anchor="middle">Output</text><text class="t-muted" x="825" y="90" text-anchor="middle">what comes out</text>
+      <path class="line" d="M260 75H351" marker-end="url(#m1)"/><path class="line" d="M605 75H696" marker-end="url(#m1)"/>
+    </svg>
+    <div class="legend"><span><i style="background:var(--accent-soft);border:1px solid var(--accent)"></i>active step</span><span><i style="background:var(--ok-soft);border:1px solid var(--ok)"></i>result</span></div>
+  </div>
+</section>
+
+<section id="details">
+  <h2><span class="num">3</span>Details</h2>
+  <p class="sub">One-line takeaway for this section.</p>
+  <div class="card bars">
+    <div class="row"><span>Label</span><div class="track"><div class="pass" style="width:90%"></div></div><span class="nums">90 passed &middot; 10 failed</span></div>
+  </div>
+  <div class="card" style="margin-top:12px"><div class="tablewrap"><table>
+    <thead><tr><th>Item</th><th>Summary</th><th>Status</th></tr></thead>
+    <tbody><tr><td><b>ID-1</b></td><td>Short description</td><td><span class="badge b-ok">Done</span></td></tr></tbody>
+  </table></div></div>
+  <details><summary>Long reference list</summary><p><span class="chip">item</span><span class="chip">item</span></p></details>
+</section>
+
+<section id="risks">
+  <h2><span class="num">4</span>Open items and risks</h2>
+  <p class="sub">Ordered by importance.</p>
+  <div class="card">
+    <div class="risk"><span class="badge b-bad">High</span><div><b>Risk title</b><p>What it is and why it matters.</p><div class="callout"><b>Do this:</b> the action to take.</div></div></div>
+    <div class="risk"><span class="badge b-warn">Medium</span><div><b>Risk title</b><p>What it is and why it matters.</p></div></div>
+    <div class="risk"><span class="badge b-idle">Low</span><div><b>Risk title</b><p>What it is and why it matters.</p></div></div>
+  </div>
+</section>
+
+<section id="next">
+  <h2><span class="num">5</span>Decisions and next steps</h2>
+  <div class="card"><ul class="check"><li class="done"><b>Decided:</b> a completed decision.</li><li>An open decision or next step.</li></ul></div>
+</section>
+
+<footer>Source: <code>path/to/source.md</code>. Self-contained page; follows the system light or dark setting, and the Theme button overrides it.</footer>
+</div>
+
+<script>
+  (function () {
+    var root = document.documentElement, btn = document.getElementById('themeBtn');
+    try { var saved = localStorage.getItem('report-theme'); if (saved) root.setAttribute('data-theme', saved); } catch (e) {}
+    btn.addEventListener('click', function () {
+      var dark = root.getAttribute('data-theme') === 'dark' ||
+        (!root.getAttribute('data-theme') && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      var next = dark ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('report-theme', next); } catch (e) {}
+    });
+  })();
+</script>
+</body>
+</html>

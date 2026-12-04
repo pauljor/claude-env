@@ -1,0 +1,363 @@
+<title>Home Prep App Flow</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root {
+  --bg: #f6f7f9; --card: #ffffff; --text: #1d2433; --muted: #5b6577; --line: #d5dae3;
+  --green: #1f8a4c; --green-bg: #e3f4ea;
+  --amber: #a86400; --amber-bg: #fdf0d5;
+  --red: #b3261e; --red-bg: #fbe4e2;
+  --grey: #6b7280; --grey-bg: #eceef2;
+  --blue: #1d5fd1; --blue-bg: #e2ecfc;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12151c; --card: #1b2029; --text: #e8ebf2; --muted: #a2abbb; --line: #333b4a;
+    --green: #5dd18b; --green-bg: #17331f;
+    --amber: #f0b44c; --amber-bg: #3a2c10;
+    --red: #ff8a80; --red-bg: #3d1a18;
+    --grey: #a2abbb; --grey-bg: #262c38;
+    --blue: #7fb0ff; --blue-bg: #172a4a;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12151c; --card: #1b2029; --text: #e8ebf2; --muted: #a2abbb; --line: #333b4a;
+  --green: #5dd18b; --green-bg: #17331f;
+  --amber: #f0b44c; --amber-bg: #3a2c10;
+  --red: #ff8a80; --red-bg: #3d1a18;
+  --grey: #a2abbb; --grey-bg: #262c38;
+  --blue: #7fb0ff; --blue-bg: #172a4a;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 980px; margin: 0 auto; padding-block: 24px 48px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+header .eyebrow { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+h1 { margin: 4px 0 8px; font-size: 30px; line-height: 1.2; }
+.lede { margin: 0 0 12px; color: var(--muted); max-width: 70ch; }
+.pill { display: inline-block; padding: 4px 12px; border-radius: 999px; background: var(--amber-bg); color: var(--amber); font-weight: 600; font-size: 14px; border: 1px solid var(--amber); }
+section { margin-top: 32px; }
+h2 { font-size: 20px; margin: 0 0 4px; }
+.cap { margin: 0 0 12px; color: var(--muted); font-size: 15px; }
+.box { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+.scroll { overflow-x: auto; }
+.scroll svg { display: block; min-width: 760px; width: 100%; height: auto; }
+svg text { font: 13.5px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; fill: var(--text); }
+svg .t-sm { font-size: 12.5px; fill: var(--muted); }
+svg .t-b { font-weight: 700; }
+.n-green { fill: var(--green-bg); stroke: var(--green); stroke-width: 1.6; }
+.n-amber { fill: var(--amber-bg); stroke: var(--amber); stroke-width: 1.6; }
+.n-red { fill: var(--red-bg); stroke: var(--red); stroke-width: 1.6; }
+.n-grey { fill: var(--grey-bg); stroke: var(--grey); stroke-width: 1.6; }
+.n-blue { fill: var(--blue-bg); stroke: var(--blue); stroke-width: 1.6; }
+.arrow { stroke: var(--muted); stroke-width: 1.8; fill: none; }
+.arrow-red { stroke: var(--red); stroke-width: 1.8; fill: none; stroke-dasharray: 5 4; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 10px 0 0; font-size: 13.5px; color: var(--muted); }
+.legend span::before { content: ""; display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; border: 1.5px solid; }
+.l-green::before { background: var(--green-bg); border-color: var(--green); }
+.l-amber::before { background: var(--amber-bg); border-color: var(--amber); }
+.l-red::before { background: var(--red-bg); border-color: var(--red); }
+.l-grey::before { background: var(--grey-bg); border-color: var(--grey); }
+.l-blue::before { background: var(--blue-bg); border-color: var(--blue); }
+.journey { margin: 0 0 14px; }
+.journey h3 { font-size: 15px; margin: 0 0 6px; }
+.steps { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 0; counter-reset: s; }
+.steps li { counter-increment: s; background: var(--blue-bg); border: 1px solid var(--blue); border-radius: 10px; padding: 6px 10px 6px 30px; position: relative; font-size: 14px; }
+.steps li::before { content: counter(s); position: absolute; left: 8px; top: 6px; font-weight: 700; color: var(--blue); }
+.steps li.end { background: var(--green-bg); border-color: var(--green); }
+.steps li.end::before { color: var(--green); }
+table { border-collapse: collapse; width: 100%; min-width: 520px; font-size: 14.5px; }
+th, td { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: left; }
+th { font-size: 13.5px; color: var(--muted); }
+td.y { background: var(--green-bg); color: var(--green); font-weight: 600; }
+td.n { background: var(--grey-bg); color: var(--grey); }
+td.r { background: var(--red-bg); color: var(--red); font-weight: 600; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+.card { background: var(--card); border: 1px solid var(--line); border-top-width: 5px; border-radius: 12px; padding: 12px 14px; }
+.card h3 { margin: 0 0 6px; font-size: 16px; }
+.card ul { margin: 0; padding-left: 18px; font-size: 14px; }
+.card li { margin: 3px 0; }
+.c-green { border-top-color: var(--green); } .c-blue { border-top-color: var(--blue); }
+.c-amber { border-top-color: var(--amber); } .c-grey { border-top-color: var(--grey); }
+.note { font-size: 13.5px; color: var(--muted); margin-top: 8px; }
+footer { margin-top: 40px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13.5px; }
+</style>
+<main>
+<header>
+  <div class="eyebrow">Spec: homeschool-frontend-prototype</div>
+  <h1>How the homeschool app works</h1>
+  <p class="lede">An app running on fake data in the browser, with no backend yet. A parent sets things up, the child studies, and the parent sees the result and assigns more practice.</p>
+  <span class="pill">Built and running on mock data (see current-decisions.md)</span>
+</header>
+
+<section>
+  <h2>1. The big picture</h2>
+  <p class="cap">Parent and student never talk directly. Both read and write the same browser-stored data through one mock layer.</p>
+  <div class="box scroll">
+  <svg viewBox="0 65 920 260" role="img" aria-label="The parent saves children, goals, settings and assignments into the mock data layer. The student app reads the queue and locked settings and writes answers back. The parent dashboard reads mastery and forecast. Checks on the layer can refuse an action.">
+    <defs>
+      <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker>
+      <marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--red)"/></marker>
+    </defs>
+    <rect class="n-blue" x="20" y="95" width="190" height="110" rx="12"/>
+    <text class="t-b" x="115" y="125" text-anchor="middle">Parent portal</text>
+    <text class="t-sm" x="115" y="150" text-anchor="middle">sign up, onboarding,</text>
+    <text class="t-sm" x="115" y="168" text-anchor="middle">children, settings,</text>
+    <text class="t-sm" x="115" y="186" text-anchor="middle">assignments, dashboard</text>
+
+    <rect class="n-green" x="365" y="85" width="190" height="130" rx="12"/>
+    <text class="t-b" x="460" y="115" text-anchor="middle">Mock data layer</text>
+    <text class="t-sm" x="460" y="140" text-anchor="middle">kept in the browser,</text>
+    <text class="t-sm" x="460" y="158" text-anchor="middle">survives refresh,</text>
+    <text class="t-sm" x="460" y="176" text-anchor="middle">Reset in the demo tools</text>
+    <text class="t-sm" x="460" y="198" text-anchor="middle">no network calls</text>
+
+    <rect class="n-blue" x="710" y="95" width="190" height="110" rx="12"/>
+    <text class="t-b" x="805" y="125" text-anchor="middle">Student app</text>
+    <text class="t-sm" x="805" y="150" text-anchor="middle">username + PIN login,</text>
+    <text class="t-sm" x="805" y="168" text-anchor="middle">diagnostic, daily queue,</text>
+    <text class="t-sm" x="805" y="186" text-anchor="middle">test player, my progress</text>
+
+    <line class="arrow" x1="212" y1="120" x2="363" y2="120" marker-end="url(#ah)"/>
+    <text class="t-sm" x="288" y="112" text-anchor="middle">saves setup</text>
+    <line class="arrow" x1="363" y1="180" x2="212" y2="180" marker-end="url(#ah)"/>
+    <text class="t-sm" x="288" y="198" text-anchor="middle">mastery, forecast</text>
+
+    <line class="arrow" x1="557" y1="120" x2="708" y2="120" marker-end="url(#ah)"/>
+    <text class="t-sm" x="633" y="112" text-anchor="middle">queue, locked settings</text>
+    <line class="arrow" x1="708" y1="180" x2="557" y2="180" marker-end="url(#ah)"/>
+    <text class="t-sm" x="633" y="198" text-anchor="middle">answers, attempts</text>
+
+    <rect class="n-amber" x="270" y="255" width="380" height="56" rx="10"/>
+    <text class="t-b" x="460" y="278" text-anchor="middle">Checks before saving</text>
+    <text class="t-sm" x="460" y="298" text-anchor="middle">plan limit, under-13 consent, unique username, PIN lock-out</text>
+    <line class="arrow" x1="460" y1="253" x2="460" y2="217" marker-end="url(#ah)"/>
+
+    <rect class="n-red" x="20" y="255" width="200" height="56" rx="10"/>
+    <text class="t-b" x="120" y="278" text-anchor="middle">If a check fails</text>
+    <text class="t-sm" x="120" y="298" text-anchor="middle">inline error, upgrade prompt</text>
+    <line class="arrow-red" x1="268" y1="283" x2="222" y2="283" marker-end="url(#ahr)"/>
+  </svg>
+  </div>
+  <div class="legend"><span class="l-blue">Screens people use</span><span class="l-green">Data layer</span><span class="l-amber">Checks</span><span class="l-red">Refusal</span></div>
+  <p class="note">The owner also has demo tools on the landing page: pick a scenario (a parent just signed up, a new parent, student log in, a family of 3) and the app opens the right page, or reset all data. The Flow Map lists the journeys with a tick on each step you have visited.</p>
+</section>
+
+<section>
+  <h2>2. Sign up, onboarding and log in</h2>
+  <p class="cap">Sign-up only creates the parent account. Everything else happens in onboarding, which a parent can open only once signed in.</p>
+  <div class="box scroll">
+  <svg viewBox="0 0 920 396" role="img" aria-label="A visitor opens the landing page and signs up with an email and password or a Google or Apple button. The account is created and the parent is signed in. Onboarding follows: choose a plan, pay with the mock checkout, add the first child with a username and a 4-digit PIN, with a consent step for a child under 13. Then the parent dashboard opens. A student logs in with a username and a 4-digit PIN and reaches the student home; three wrong tries lock that child for 30 seconds.">
+    <defs>
+      <marker id="ah4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker>
+      <marker id="ah4r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--red)"/></marker>
+    </defs>
+
+    <text class="t-b" x="20" y="16">Parent</text>
+    <rect class="n-grey" x="20" y="26" width="150" height="56" rx="10"/>
+    <text class="t-b" x="95" y="60" text-anchor="middle">Landing page</text>
+    <line class="arrow" x1="172" y1="54" x2="218" y2="54" marker-end="url(#ah4)"/>
+    <rect class="n-blue" x="220" y="22" width="250" height="64" rx="10"/>
+    <text class="t-b" x="345" y="44" text-anchor="middle">Sign up</text>
+    <text class="t-sm" x="345" y="62" text-anchor="middle">email and password,</text>
+    <text class="t-sm" x="345" y="78" text-anchor="middle">or Google, or Apple</text>
+    <line class="arrow" x1="472" y1="54" x2="518" y2="54" marker-end="url(#ah4)"/>
+    <rect class="n-green" x="520" y="26" width="200" height="56" rx="10"/>
+    <text class="t-b" x="620" y="50" text-anchor="middle">Account created</text>
+    <text class="t-sm" x="620" y="68" text-anchor="middle">signed in as the parent</text>
+
+    <path class="arrow" d="M620 84 L620 106 L105 106 L105 140" marker-end="url(#ah4)"/>
+    <text class="t-sm" x="250" y="124">Onboarding: signed-in header, no public footer, only a signed-in parent</text>
+
+    <rect class="n-blue" x="20" y="142" width="170" height="56" rx="10"/>
+    <text class="t-b" x="105" y="166" text-anchor="middle">1 &middot; Plan</text>
+    <text class="t-sm" x="105" y="184" text-anchor="middle">One child or Family</text>
+    <line class="arrow" x1="192" y1="170" x2="248" y2="170" marker-end="url(#ah4)"/>
+    <rect class="n-blue" x="250" y="142" width="170" height="56" rx="10"/>
+    <text class="t-b" x="335" y="166" text-anchor="middle">2 &middot; Payment</text>
+    <text class="t-sm" x="335" y="184" text-anchor="middle">mock, nothing charged</text>
+    <line class="arrow" x1="422" y1="170" x2="478" y2="170" marker-end="url(#ah4)"/>
+    <rect class="n-blue" x="480" y="142" width="210" height="56" rx="10"/>
+    <text class="t-b" x="585" y="166" text-anchor="middle">3 &middot; Add child</text>
+    <text class="t-sm" x="585" y="184" text-anchor="middle">username + 4-digit PIN</text>
+    <line class="arrow" x1="692" y1="170" x2="748" y2="170" marker-end="url(#ah4)"/>
+    <rect class="n-green" x="750" y="142" width="150" height="56" rx="10"/>
+    <text class="t-b" x="825" y="166" text-anchor="middle">Dashboard</text>
+    <text class="t-sm" x="825" y="184" text-anchor="middle">child is ready</text>
+
+    <rect class="n-amber" x="480" y="226" width="210" height="44" rx="10"/>
+    <text class="t-b" x="585" y="253" text-anchor="middle">Consent (under 13)</text>
+    <line class="arrow" x1="585" y1="200" x2="585" y2="224" marker-end="url(#ah4)"/>
+    <path class="arrow" d="M692 248 L825 248 L825 200" marker-end="url(#ah4)"/>
+
+    <text class="t-b" x="20" y="298">Student</text>
+    <text class="t-sm" x="100" y="298">The parent chose the username and PIN when adding the child.</text>
+    <rect class="n-blue" x="20" y="308" width="270" height="56" rx="10"/>
+    <text class="t-b" x="155" y="332" text-anchor="middle">Student log in</text>
+    <text class="t-sm" x="155" y="350" text-anchor="middle">username + 4-digit PIN</text>
+    <line class="arrow" x1="292" y1="336" x2="348" y2="336" marker-end="url(#ah4)"/>
+    <rect class="n-green" x="350" y="308" width="200" height="56" rx="10"/>
+    <text class="t-b" x="450" y="332" text-anchor="middle">Student home</text>
+    <text class="t-sm" x="450" y="350" text-anchor="middle">check-up, daily queue</text>
+    <rect class="n-red" x="610" y="308" width="290" height="56" rx="10"/>
+    <text class="t-b" x="755" y="332" text-anchor="middle">Wrong name or PIN</text>
+    <text class="t-sm" x="755" y="350" text-anchor="middle">same message; 3 tries lock for 30 s</text>
+    <path class="arrow-red" d="M155 366 L155 384 L755 384 L755 366" marker-end="url(#ah4r)"/>
+  </svg>
+  </div>
+  <div class="legend"><span class="l-grey">Public page</span><span class="l-blue">Screen or step</span><span class="l-green">Done or ready</span><span class="l-amber">Waiting on parent</span><span class="l-red">Refusal</span></div>
+  <p class="note">Public pages open in Light and have a Light / Dark toggle; the choice is saved on the device. Someone who opens onboarding while logged out is sent to log in and then comes back to it. A student cannot open it.</p>
+</section>
+
+<section>
+  <h2>3. Life cycles</h2>
+  <p class="cap">Two things move through states in the first release: a child profile and an assignment.</p>
+  <div class="box scroll">
+  <svg viewBox="0 0 920 270" role="img" aria-label="A child under 13 starts as Pending consent and becomes Active after parental consent. An assignment starts Not Started, becomes In Progress when the student begins, then Submitted. Not Started or In Progress becomes Past Due when the due date passes.">
+    <defs>
+      <marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker>
+    </defs>
+    <text class="t-b" x="20" y="24">Child profile (under 13)</text>
+    <rect class="n-amber" x="20" y="36" width="190" height="52" rx="10"/>
+    <text class="t-b" x="115" y="68" text-anchor="middle">Pending consent</text>
+    <rect class="n-green" x="330" y="36" width="190" height="52" rx="10"/>
+    <text class="t-b" x="425" y="68" text-anchor="middle">Active</text>
+    <line class="arrow" x1="212" y1="62" x2="328" y2="62" marker-end="url(#ah2)"/>
+    <text class="t-sm" x="270" y="54" text-anchor="middle">parent consents</text>
+    <text class="t-sm" x="560" y="68">Older children are Active straight away.</text>
+
+    <text class="t-b" x="20" y="130">Assignment, per child</text>
+    <rect class="n-grey" x="20" y="144" width="170" height="52" rx="10"/>
+    <text class="t-b" x="105" y="176" text-anchor="middle">Not Started</text>
+    <rect class="n-blue" x="290" y="144" width="170" height="52" rx="10"/>
+    <text class="t-b" x="375" y="176" text-anchor="middle">In Progress</text>
+    <rect class="n-green" x="560" y="144" width="170" height="52" rx="10"/>
+    <text class="t-b" x="645" y="176" text-anchor="middle">Submitted</text>
+    <rect class="n-red" x="290" y="215" width="170" height="44" rx="10"/>
+    <text class="t-b" x="375" y="243" text-anchor="middle">Past Due</text>
+    <line class="arrow" x1="192" y1="170" x2="288" y2="170" marker-end="url(#ah2)"/>
+    <text class="t-sm" x="240" y="162" text-anchor="middle">student starts</text>
+    <line class="arrow" x1="462" y1="170" x2="558" y2="170" marker-end="url(#ah2)"/>
+    <text class="t-sm" x="510" y="162" text-anchor="middle">submits</text>
+    <path class="arrow" d="M105 198 L105 237 L288 237" marker-end="url(#ah2)"/>
+    <line class="arrow" x1="375" y1="198" x2="375" y2="213" marker-end="url(#ah2)"/>
+    <text class="t-sm" x="200" y="230" text-anchor="middle">due date passes</text>
+    <text class="t-sm" x="760" y="165">A demo button can</text>
+    <text class="t-sm" x="760" y="183">advance the status.</text>
+  </svg>
+  </div>
+  <div class="legend"><span class="l-grey">Not started</span><span class="l-blue">Working</span><span class="l-green">Done or active</span><span class="l-amber">Waiting on parent</span><span class="l-red">Late</span></div>
+  <p class="note">The parent sets the child's username and PIN when adding the child, so a profile that waits for consent already has them; the child can log in once the parent has consented.</p>
+</section>
+
+<section>
+  <h2>4. The main journeys</h2>
+  <p class="cap">The Flow Map lists these in order, with a tick on each step you have visited.</p>
+  <div class="box">
+    <div class="journey"><h3>J1 &middot; New family</h3>
+      <ol class="steps"><li>Sign up with email and password, or a social account</li><li>Onboarding: pick a plan</li><li>Mock payment</li><li>Add child with username and 4-digit PIN (under 13: consent)</li><li>Goals and accommodations in the child's profile</li><li class="end">Child ready</li></ol></div>
+    <div class="journey"><h3>J2 &middot; First study day</h3>
+      <ol class="steps"><li>Child enters username and 4-digit PIN</li><li>15-minute diagnostic</li><li>Estimated score and top 3 weak areas</li><li>Study plan and today's queue</li><li>Drill in the test player</li><li class="end">Wrong answer: explanation, twin question, notebook</li></ol></div>
+    <div class="journey"><h3>J3 &middot; Parent assigns and reviews</h3>
+      <ol class="steps"><li>Open dashboard</li><li>See forecast, heatmap, point-gain</li><li>Assign practice or remediation drill</li><li>Appears in child's queue</li><li class="end">Status updates to Submitted</li></ol></div>
+  </div>
+  <p class="note">A fourth journey, the full mock exam, belongs to the second part (see section 7).</p>
+</section>
+
+<section>
+  <h2>5. Who can do what</h2>
+  <p class="cap">Two roles in the app itself. Settings the parent locks cannot be changed by the child.</p>
+  <div class="box scroll">
+    <table>
+      <thead><tr><th>Action</th><th>Parent</th><th>Student</th></tr></thead>
+      <tbody>
+        <tr><td>Sign up (email and password, or a social account)</td><td class="y">Yes</td><td class="n">No</td></tr>
+        <tr><td>Open onboarding: choose a plan, pay (mock), add the first child</td><td class="y">Yes, once signed in</td><td class="r">Refused, sent to log in</td></tr>
+        <tr><td>Add children, set exams, goals, username and PIN</td><td class="y">Yes</td><td class="n">No</td></tr>
+        <tr><td>Set accommodations and test settings</td><td class="y">Yes</td><td class="n">No</td></tr>
+        <tr><td>Create and assign drills</td><td class="y">Yes</td><td class="n">No</td></tr>
+        <tr><td>Log in with username and PIN, take diagnostic and drills</td><td class="n">No</td><td class="y">Yes</td></tr>
+        <tr><td>Build own practice drill</td><td class="n">No</td><td class="y">Yes, within the parent's locks</td></tr>
+        <tr><td>Change a setting the parent locked</td><td class="y">Yes</td><td class="r">Refused</td></tr>
+        <tr><td>View progress, forecast, heatmap</td><td class="y">Yes, per child</td><td class="y">Yes, own only</td></tr>
+        <tr><td>See other students' last names</td><td class="n">n/a</td><td class="r">Hidden, masked</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="legend"><span class="l-green">Allowed</span><span class="l-grey">Not part of this role</span><span class="l-red">Refused or hidden</span></div>
+  <p class="note">Plan default: there is no real sign-in; the social buttons make a demo account. The role comes from the simulated session, and the demo scenarios start you in the right place.</p>
+</section>
+
+<section>
+  <h2>6. What gets recorded</h2>
+  <p class="cap">All of it stays in the browser. Nothing is sent anywhere.</p>
+  <div class="box scroll">
+  <svg viewBox="0 0 920 210" role="img" aria-label="Sources: parent actions, payments and consent, student answers, visited flow steps. All are written to browser storage. The parent can read the consent list, payments, and progress; the student reads own progress.">
+    <defs>
+      <marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker>
+    </defs>
+    <rect class="n-blue" x="20" y="14" width="250" height="40" rx="8"/><text x="145" y="39" text-anchor="middle">Consent and payments (mock)</text>
+    <rect class="n-blue" x="20" y="64" width="250" height="40" rx="8"/><text x="145" y="89" text-anchor="middle">Settings and assignments</text>
+    <rect class="n-blue" x="20" y="114" width="250" height="40" rx="8"/><text x="145" y="139" text-anchor="middle">Answers, attempts, scores</text>
+    <rect class="n-blue" x="20" y="164" width="250" height="40" rx="8"/><text x="145" y="189" text-anchor="middle">Visited Flow Map steps</text>
+    <rect class="n-green" x="350" y="54" width="220" height="100" rx="12"/>
+    <text class="t-b" x="460" y="92" text-anchor="middle">Browser storage</text>
+    <text class="t-sm" x="460" y="112" text-anchor="middle">one record, versioned</text>
+    <text class="t-sm" x="460" y="130" text-anchor="middle">no card or PIN in clear</text>
+    <line class="arrow" x1="272" y1="34" x2="348" y2="80" marker-end="url(#ah3)"/>
+    <line class="arrow" x1="272" y1="84" x2="348" y2="96" marker-end="url(#ah3)"/>
+    <line class="arrow" x1="272" y1="134" x2="348" y2="120" marker-end="url(#ah3)"/>
+    <line class="arrow" x1="272" y1="184" x2="348" y2="140" marker-end="url(#ah3)"/>
+    <rect class="n-blue" x="650" y="34" width="250" height="56" rx="8"/>
+    <text class="t-b" x="775" y="58" text-anchor="middle">Parent can read</text>
+    <text class="t-sm" x="775" y="78" text-anchor="middle">consent, payments, progress</text>
+    <rect class="n-blue" x="650" y="118" width="250" height="56" rx="8"/>
+    <text class="t-b" x="775" y="142" text-anchor="middle">Student can read</text>
+    <text class="t-sm" x="775" y="162" text-anchor="middle">own progress and notebook</text>
+    <line class="arrow" x1="572" y1="90" x2="648" y2="66" marker-end="url(#ah3)"/>
+    <line class="arrow" x1="572" y1="118" x2="648" y2="144" marker-end="url(#ah3)"/>
+  </svg>
+  </div>
+  <div class="legend"><span class="l-blue">Sources and readers</span><span class="l-green">Stored data</span></div>
+  <p class="note">Plan default: "audit" here is a visible consent list and payment history, not a tamper-proof log. Stored data is disposable and resets if the format changes.</p>
+</section>
+
+<section>
+  <h2>7. What is in the plan</h2>
+  <p class="cap">Priced in days in the spec: first release 73.5, everything planned 102.0.</p>
+  <div class="cards">
+    <div class="card c-green"><h3>First release</h3><ul>
+      <li>Sign-up (account only), onboarding with plans, mock checkout and the first child, consent</li>
+      <li>Child profiles, username, PIN, exams, baseline, accommodations, goals</li>
+      <li>Student login with username and PIN, diagnostic, home queue, drills, test player and tools, explanations</li>
+      <li>Parent assignments, remediation, live status</li>
+      <li>Test settings and session lock</li>
+      <li>Dashboard: cards, forecast, heatmap, point-gain, family summary</li>
+      <li>Billing overview</li>
+    </ul></div>
+    <div class="card c-blue"><h3>Second part</h3><ul>
+      <li>Notifications bell</li>
+      <li>Settings presets</li>
+      <li>Pacing log, item review, digest preview</li>
+      <li>Cancel, pause, refund, failed-payment states</li>
+      <li>Notebook and flashcards</li>
+      <li>SAT mock exam and exam review</li>
+    </ul></div>
+    <div class="card c-amber"><h3>Waits on an answer</h3><ul>
+      <li>ACT mock exam (decision open)</li>
+      <li>Real Desmos calculator (decision open)</li>
+      <li>Parent rewards and printable report (decision open)</li>
+    </ul><p class="note">Until answered, the plan default is "not built": a stub calculator, SAT only.</p></div>
+    <div class="card c-grey"><h3>Not in this plan</h3><ul>
+      <li>Any backend or real payments and sign-in</li>
+      <li>Teacher, school and district portals</li>
+      <li>Texas continuum module</li>
+      <li>Real AI tutor, video, email or push</li>
+      <li>Real exam scoring methods</li>
+    </ul></div>
+  </div>
+</section>
+
+<footer>
+  Source: requirements.md, design.md, tasks.md, estimate.md and README.md in docs/specs/homeschool-frontend-prototype. Written 2026-11-06, wording updated 2026-11-07; sign-up, onboarding, student log in and demo tools updated 2026-11-08.
+</footer>
+</main>
+

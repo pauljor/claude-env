@@ -1,0 +1,349 @@
+<title>Server Management Workflow</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --surface: #ffffff; --surface-2: #eef1f5; --text: #1b2430; --muted: #5b6776;
+    --border: #d9dfe7; --accent: #2563eb; --accent-soft: #dbe7ff;
+    --ok: #15803d; --ok-soft: #dcf5e4; --warn: #b45309; --warn-soft: #fdecc8;
+    --bad: #b91c1c; --bad-soft: #fde0e0; --idle: #64748b; --idle-soft: #e6eaf0;
+    --shadow: 0 1px 2px rgba(16,24,40,.06), 0 1px 3px rgba(16,24,40,.08);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0f141a; --surface: #171e27; --surface-2: #1f2832; --text: #e6ebf2; --muted: #9aa7b7;
+      --border: #2b3644; --accent: #6ea0ff; --accent-soft: #1d2f55;
+      --ok: #4ade80; --ok-soft: #123222; --warn: #fbbf24; --warn-soft: #3a2c0c;
+      --bad: #f87171; --bad-soft: #3d1717; --idle: #94a3b8; --idle-soft: #232d3a; --shadow: none; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0f141a; --surface: #171e27; --surface-2: #1f2832; --text: #e6ebf2; --muted: #9aa7b7;
+    --border: #2b3644; --accent: #6ea0ff; --accent-soft: #1d2f55;
+    --ok: #4ade80; --ok-soft: #123222; --warn: #fbbf24; --warn-soft: #3a2c0c;
+    --bad: #f87171; --bad-soft: #3d1717; --idle: #94a3b8; --idle-soft: #232d3a; --shadow: none; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); overflow-wrap: anywhere;
+         font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 16px 56px; }
+  header { padding: 32px 0 8px; }
+  .eyebrow { color: var(--muted); font-size: .85rem; letter-spacing: .06em; text-transform: uppercase; }
+  h1 { margin: 6px 0 8px; font-size: clamp(1.6rem, 4vw, 2.2rem); line-height: 1.15; }
+  .lede { color: var(--muted); margin: 0; max-width: 68ch; }
+  .pill { display: inline-block; margin-top: 12px; font-size: .85rem; font-weight: 600; padding: 3px 12px;
+          border-radius: 999px; background: var(--warn-soft); color: var(--warn); }
+  section { margin-top: 36px; }
+  h2 { font-size: 1.25rem; margin: 0 0 2px; }
+  h2 .num { color: var(--accent); margin-right: 8px; }
+  .sub { color: var(--muted); margin: 0 0 12px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; box-shadow: var(--shadow); }
+  .diagram { overflow-x: auto; }
+  .diagram svg { display: block; width: 100%; height: auto; }
+  .diagram text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; fill: var(--text); font-size: 13.5px; }
+  .diagram .t-muted { fill: var(--muted); font-size: 12.5px; }
+  .diagram .t-b { font-weight: 700; }
+  .diagram .box { fill: var(--surface); stroke: var(--border); stroke-width: 1.5; }
+  .diagram .box-acc { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.5; }
+  .diagram .box-ok { fill: var(--ok-soft); stroke: var(--ok); stroke-width: 1.5; }
+  .diagram .box-warn { fill: var(--warn-soft); stroke: var(--warn); stroke-width: 1.5; }
+  .diagram .box-bad { fill: var(--bad-soft); stroke: var(--bad); stroke-width: 1.5; }
+  .diagram .box-idle { fill: var(--idle-soft); stroke: var(--idle); stroke-width: 1.5; }
+  .diagram .dashed { stroke-dasharray: 6 4; }
+  .diagram .line { stroke: var(--muted); stroke-width: 1.8; fill: none; }
+  .diagram .line-bad { stroke: var(--bad); stroke-width: 1.8; fill: none; }
+  .diagram .line-acc { stroke: var(--accent); stroke-width: 2; fill: none; }
+  .diagram .arrow-fill { fill: var(--muted); }
+  .diagram .arrow-bad { fill: var(--bad); }
+  .diagram .arrow-acc { fill: var(--accent); }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 10px; color: var(--muted); font-size: .88rem; }
+  .legend i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  .chips { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; padding: 2px 10px;
+          font-size: .88rem; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+  table { width: 100%; min-width: 640px; border-collapse: collapse; font-size: .93rem; }
+  .tablewrap { overflow-x: auto; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: .82rem; text-transform: uppercase; letter-spacing: .04em; }
+  tr:last-child td { border-bottom: 0; }
+  .b { display: inline-block; font-size: .78rem; font-weight: 600; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
+  .b-ok { background: var(--ok-soft); color: var(--ok); }
+  .b-warn { background: var(--warn-soft); color: var(--warn); }
+  .b-bad { background: var(--bad-soft); color: var(--bad); }
+  .b-idle { background: var(--idle-soft); color: var(--idle); }
+  .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+  .grid > * { min-width: 0; }
+  .col h3 { margin: 0 0 6px; font-size: 1rem; }
+  .col ul { margin: 6px 0 0; padding-left: 18px; font-size: .93rem; }
+  .col.ok { border-top: 4px solid var(--ok); }
+  .col.acc { border-top: 4px solid var(--accent); }
+  .col.warn { border-top: 4px solid var(--warn); }
+  .col.bad { border-top: 4px solid var(--bad); }
+  footer { margin-top: 40px; color: var(--muted); font-size: .85rem; border-top: 1px solid var(--border); padding-top: 14px; }
+  @media print { body { background: #fff; } section { break-inside: avoid; } }
+</style>
+<div class="wrap">
+
+<header>
+  <div class="eyebrow">FREETIER-455 &middot; Server Management</div>
+  <h1>How server management works</h1>
+  <p class="lede">A department manages its cloud servers from inside CloudSpry. Every request is checked, sent to AWS, and written to an audit record.</p>
+  <span class="pill">As of 12 Nov 2026</span>
+</header>
+
+<section>
+  <h2><span class="num">1</span>The big picture</h2>
+  <p class="sub">Every action, whatever the button, follows the same path.</p>
+  <div class="card diagram">
+    <svg viewBox="0 0 820 340" role="img" aria-label="A user sends a request. CloudSpry checks that AWS is connected, the role is allowed and the server is in the user's department. If the checks pass, the request is sent to AWS. If they fail, the user gets a clear refusal. Both outcomes are written to an audit record.">
+      <defs>
+        <marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker>
+        <marker id="a1b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" class="arrow-bad"/></marker>
+      </defs>
+      <rect class="box" x="10" y="100" width="150" height="90" rx="10"/>
+      <text class="t-b" x="85" y="136" text-anchor="middle">User</text>
+      <text class="t-muted" x="85" y="156" text-anchor="middle">super admin or</text>
+      <text class="t-muted" x="85" y="173" text-anchor="middle">department admin</text>
+
+      <rect class="box-acc" x="200" y="50" width="230" height="190" rx="10"/>
+      <text class="t-b" x="315" y="80" text-anchor="middle">CloudSpry checks</text>
+      <text x="315" y="120" text-anchor="middle">1  AWS is connected</text>
+      <text x="315" y="150" text-anchor="middle">2  The role is allowed</text>
+      <text x="315" y="180" text-anchor="middle">3  Server is in the</text>
+      <text x="315" y="198" text-anchor="middle">user's department</text>
+
+      <rect class="box" x="470" y="100" width="150" height="90" rx="10"/>
+      <text class="t-b" x="545" y="136" text-anchor="middle">Send to AWS</text>
+      <text class="t-muted" x="545" y="156" text-anchor="middle">start, stop, create,</text>
+      <text class="t-muted" x="545" y="173" text-anchor="middle">resize, terminate</text>
+
+      <rect class="box-ok" x="660" y="100" width="150" height="90" rx="10"/>
+      <text class="t-b" x="735" y="136" text-anchor="middle">AWS</text>
+      <text class="t-muted" x="735" y="156" text-anchor="middle">the department's</text>
+      <text class="t-muted" x="735" y="173" text-anchor="middle">servers</text>
+
+      <rect class="box-bad" x="200" y="278" width="230" height="52" rx="10"/>
+      <text class="t-b" x="315" y="300" text-anchor="middle">Refused</text>
+      <text class="t-muted" x="315" y="318" text-anchor="middle">with a clear reason</text>
+
+      <rect class="box-warn" x="470" y="262" width="340" height="68" rx="10"/>
+      <text class="t-b" x="640" y="290" text-anchor="middle">Audit record</text>
+      <text class="t-muted" x="640" y="311" text-anchor="middle">who, department, server, action, time, result</text>
+
+      <path class="line" d="M160 145H196" marker-end="url(#a1)"/>
+      <path class="line" d="M430 145H466" marker-end="url(#a1)"/>
+      <text class="t-muted" x="448" y="136" text-anchor="middle">pass</text>
+      <path class="line" d="M620 145H656" marker-end="url(#a1)"/>
+      <path class="line-bad" d="M315 240V274" marker-end="url(#a1b)"/>
+      <text class="t-muted" x="327" y="262">fail</text>
+      <path class="line" d="M545 190V258" marker-end="url(#a1)"/>
+      <path class="line" d="M430 304H450V296H466" marker-end="url(#a1)"/>
+    </svg>
+    <div class="legend">
+      <span><i style="background:var(--accent-soft);border:1px solid var(--accent)"></i>checks</span>
+      <span><i style="background:var(--ok-soft);border:1px solid var(--ok)"></i>AWS</span>
+      <span><i style="background:var(--bad-soft);border:1px solid var(--bad)"></i>refused</span>
+      <span><i style="background:var(--warn-soft);border:1px solid var(--warn)"></i>recorded</span>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="num">2</span>Server life cycle</h2>
+  <p class="sub">What a user can do to a server, and the states it moves through.</p>
+  <div class="card diagram">
+    <svg viewBox="0 0 820 310" role="img" aria-label="A running server can be stopped and started again, paused and resumed, restarted, or terminated. A stopped server can also be terminated. Pause means stop and remember why. Terminate needs confirmation by typing the server name.">
+      <defs>
+        <marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker>
+        <marker id="a2b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" class="arrow-bad"/></marker>
+      </defs>
+      <rect class="box-ok" x="40" y="110" width="170" height="80" rx="10"/>
+      <text class="t-b" x="125" y="146" text-anchor="middle">Running</text>
+      <text class="t-muted" x="125" y="166" text-anchor="middle">server is on</text>
+
+      <rect class="box-idle" x="330" y="30" width="170" height="80" rx="10"/>
+      <text class="t-b" x="415" y="66" text-anchor="middle">Stopped</text>
+      <text class="t-muted" x="415" y="86" text-anchor="middle">server is off</text>
+
+      <rect class="box-warn" x="330" y="190" width="170" height="80" rx="10"/>
+      <text class="t-b" x="415" y="226" text-anchor="middle">Paused</text>
+      <text class="t-muted" x="415" y="246" text-anchor="middle">stopped, reason saved</text>
+
+      <rect class="box-bad" x="620" y="110" width="170" height="80" rx="10"/>
+      <text class="t-b" x="705" y="146" text-anchor="middle">Terminated</text>
+      <text class="t-muted" x="705" y="166" text-anchor="middle">gone for good</text>
+
+      <path class="line" d="M205 122L334 78" marker-start="url(#a2)" marker-end="url(#a2)"/>
+      <text class="t-muted" x="232" y="88">Stop / Start</text>
+      <path class="line" d="M205 178L334 222" marker-start="url(#a2)" marker-end="url(#a2)"/>
+      <text class="t-muted" x="222" y="224">Pause / Resume</text>
+      <path class="line" d="M90 110C90 62 160 62 160 106" marker-end="url(#a2)"/>
+      <text class="t-muted" x="125" y="58" text-anchor="middle">Restart</text>
+      <path class="line-bad" d="M500 78L626 128" marker-end="url(#a2b)"/>
+      <text class="t-muted" x="560" y="84">Terminate</text>
+      <path class="line-bad" d="M125 190V296H705V194" marker-end="url(#a2b)"/>
+      <text class="t-muted" x="560" y="288">Terminate</text>
+
+      <rect class="box" x="620" y="10" width="190" height="64" rx="10"/>
+      <text class="t-b" x="715" y="36" text-anchor="middle">Terminate asks first</text>
+      <text class="t-muted" x="715" y="56" text-anchor="middle">type the server name</text>
+    </svg>
+    <div class="legend">
+      <span><i style="background:var(--ok-soft);border:1px solid var(--ok)"></i>on</span>
+      <span><i style="background:var(--idle-soft);border:1px solid var(--idle)"></i>off</span>
+      <span><i style="background:var(--warn-soft);border:1px solid var(--warn)"></i>paused</span>
+      <span><i style="background:var(--bad-soft);border:1px solid var(--bad)"></i>terminated</span>
+    </div>
+    <p class="sub" style="margin-top:10px">A server can also be stopped for you. If it has an idle rule (or its department has automatic shutdown on), it is stopped when its CPU stays under the threshold for the whole window, by default under 5% for 24 hours. The owner is told, nothing is deleted, and Start brings it back. Without a rule or the department switch, nothing is ever stopped automatically.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="num">3</span>Creating a server</h2>
+  <p class="sub">A short guided wizard, then CloudSpry builds it in AWS and tags it.</p>
+  <div class="card diagram">
+    <svg viewBox="0 0 840 270" role="img" aria-label="Five wizard stages: name, region and image; needs; pick a recommended size; department; review with optional alerts. Then the checks pass (including the plan limit), governance tags are added, the server is created in AWS, and an audit record is written.">
+      <defs>
+        <marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker>
+      </defs>
+      <rect class="box-acc" x="10" y="20" width="150" height="76" rx="10"/>
+      <text class="t-b" x="85" y="50" text-anchor="middle">1 Name, region</text>
+      <text class="t-muted" x="85" y="72" text-anchor="middle">and image</text>
+      <rect class="box-acc" x="175" y="20" width="150" height="76" rx="10"/>
+      <text class="t-b" x="250" y="50" text-anchor="middle">2 Needs</text>
+      <text class="t-muted" x="250" y="72" text-anchor="middle">purpose, budget, hours</text>
+      <rect class="box-acc" x="340" y="20" width="150" height="76" rx="10"/>
+      <text class="t-b" x="415" y="50" text-anchor="middle">3 Pick a size</text>
+      <text class="t-muted" x="415" y="72" text-anchor="middle">up to 3 suggested</text>
+      <rect class="box-acc" x="505" y="20" width="150" height="76" rx="10"/>
+      <text class="t-b" x="580" y="50" text-anchor="middle">4 Department</text>
+      <text class="t-muted" x="580" y="72" text-anchor="middle">optional</text>
+      <rect class="box-acc" x="670" y="20" width="150" height="76" rx="10"/>
+      <text class="t-b" x="745" y="50" text-anchor="middle">5 Review</text>
+      <text class="t-muted" x="745" y="72" text-anchor="middle">and optional alerts</text>
+      <path class="line" d="M160 58H171" marker-end="url(#a3)"/>
+      <path class="line" d="M325 58H336" marker-end="url(#a3)"/>
+      <path class="line" d="M490 58H501" marker-end="url(#a3)"/>
+      <path class="line" d="M655 58H666" marker-end="url(#a3)"/>
+
+      <rect class="box" x="10" y="176" width="170" height="76" rx="10"/>
+      <text class="t-b" x="95" y="206" text-anchor="middle">Checks pass</text>
+      <text class="t-muted" x="95" y="228" text-anchor="middle">allowed, in plan limit</text>
+      <rect class="box" x="215" y="176" width="190" height="76" rx="10"/>
+      <text class="t-b" x="310" y="206" text-anchor="middle">Tags are added</text>
+      <text class="t-muted" x="310" y="228" text-anchor="middle">department, owner...</text>
+      <rect class="box-ok" x="440" y="176" width="190" height="76" rx="10"/>
+      <text class="t-b" x="535" y="206" text-anchor="middle">Created in AWS</text>
+      <text class="t-muted" x="535" y="228" text-anchor="middle">in the department</text>
+      <rect class="box-warn" x="665" y="176" width="155" height="76" rx="10"/>
+      <text class="t-b" x="742" y="206" text-anchor="middle">Audit record</text>
+      <text class="t-muted" x="742" y="228" text-anchor="middle">result saved</text>
+      <path class="line" d="M745 96V136H95V172" marker-end="url(#a3)"/>
+      <path class="line" d="M180 214H211" marker-end="url(#a3)"/>
+      <path class="line" d="M405 214H436" marker-end="url(#a3)"/>
+      <path class="line" d="M630 214H661" marker-end="url(#a3)"/>
+    </svg>
+    <div class="chips" aria-label="Tags added to every new server">
+      <span class="chip">Name</span><span class="chip">Department</span><span class="chip">Owner</span>
+      <span class="chip">Environment</span><span class="chip">UsageType</span><span class="chip">ManagedBy=CloudSpry</span>
+    </div>
+    <p class="sub" style="margin-top:10px">The needs step suggests up to three sizes with a monthly cost estimate. The storage size is kept with the server but is not yet applied to the disk and is not part of the estimate.</p>
+    <p class="sub" style="margin-top:6px">Creating is refused when the organisation is at its plan limit (Free 20, Pint 50, Quartz 300, Gallon unlimited): the person sees the plan, the limit and how many are used, nothing is sent to AWS, and the refusal is recorded. Servers above a limit are never stopped or deleted. The Super Admin can create anywhere; a department admin only in their own department.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="num">4</span>Who can do what</h2>
+  <p class="sub">The rules the system enforces today. They live in one permission table that tests check.</p>
+  <div class="card tablewrap">
+    <table>
+      <thead><tr><th>Role</th><th>See servers</th><th>Start, stop, pause</th><th>Create</th><th>Terminate</th><th>Audit record</th></tr></thead>
+      <tbody>
+        <tr><td><b>Super admin</b></td><td><span class="b b-ok">All</span></td><td><span class="b b-ok">All</span></td><td><span class="b b-ok">Yes</span></td><td><span class="b b-ok">Yes, with confirmation</span></td><td><span class="b b-ok">Whole organisation</span></td></tr>
+        <tr><td><b>Department admin</b></td><td><span class="b b-warn">Own department</span></td><td><span class="b b-warn">Own department</span></td><td><span class="b b-warn">Own department</span></td><td><span class="b b-bad">No</span></td><td><span class="b b-warn">Own department</span></td></tr>
+        <tr><td><b>Member</b></td><td><span class="b b-warn">Own department</span></td><td><span class="b b-idle">Only if granted</span></td><td><span class="b b-bad">No</span></td><td><span class="b b-bad">No</span></td><td><span class="b b-bad">No</span></td></tr>
+        <tr><td><b>Read-only</b></td><td><span class="b b-warn">Own department</span></td><td><span class="b b-bad">No</span></td><td><span class="b b-bad">No</span></td><td><span class="b b-bad">No</span></td><td><span class="b b-bad">No</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="sub" style="margin-top:8px">A refused action shows a clear message and is also written to the audit record. A deactivated department is read-only. A department admin creates servers only in their own department, and cannot put one in another or in a deactivated department; a member, with any permission, cannot create.</p>
+</section>
+
+<section>
+  <h2><span class="num">5</span>The audit trail</h2>
+  <p class="sub">Everything that happens to a server leaves a record that can be searched.</p>
+  <div class="card diagram">
+    <svg viewBox="0 0 820 300" role="img" aria-label="User actions, refused attempts and opening a server detail are written to the audit record. Automatic actions such as an idle stop, a cost-alert shutdown and the regular sync are recorded too. A super admin reads the whole organisation's records, a department admin reads their own department's records.">
+      <defs>
+        <marker id="a5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" class="arrow-fill"/></marker>
+      </defs>
+      <rect class="box" x="10" y="20" width="200" height="56" rx="10"/>
+      <text class="t-b" x="110" y="45" text-anchor="middle">User actions</text>
+      <text class="t-muted" x="110" y="63" text-anchor="middle">success or failed</text>
+      <rect class="box-bad" x="10" y="92" width="200" height="56" rx="10"/>
+      <text class="t-b" x="110" y="117" text-anchor="middle">Refused attempts</text>
+      <text class="t-muted" x="110" y="135" text-anchor="middle">wrong role or department</text>
+      <rect class="box" x="10" y="164" width="200" height="56" rx="10"/>
+      <text class="t-b" x="110" y="189" text-anchor="middle">Opening a server</text>
+      <text class="t-muted" x="110" y="207" text-anchor="middle">detail view only</text>
+      <rect class="box" x="10" y="236" width="200" height="56" rx="10"/>
+      <text class="t-b" x="110" y="261" text-anchor="middle">Automatic actions</text>
+      <text class="t-muted" x="110" y="279" text-anchor="middle">idle stop, cost stop, sync</text>
+
+      <rect class="box-warn" x="320" y="80" width="190" height="130" rx="10"/>
+      <text class="t-b" x="415" y="112" text-anchor="middle">Audit record</text>
+      <text class="t-muted" x="415" y="138" text-anchor="middle">who</text>
+      <text class="t-muted" x="415" y="156" text-anchor="middle">department and server</text>
+      <text class="t-muted" x="415" y="174" text-anchor="middle">action and time</text>
+      <text class="t-muted" x="415" y="192" text-anchor="middle">result and error</text>
+
+      <rect class="box-ok" x="620" y="40" width="190" height="76" rx="10"/>
+      <text class="t-b" x="715" y="70" text-anchor="middle">Super admin</text>
+      <text class="t-muted" x="715" y="92" text-anchor="middle">whole organisation</text>
+      <rect class="box-ok" x="620" y="150" width="190" height="76" rx="10"/>
+      <text class="t-b" x="715" y="180" text-anchor="middle">Department admin</text>
+      <text class="t-muted" x="715" y="202" text-anchor="middle">own department only</text>
+      <text class="t-muted" x="715" y="262" text-anchor="middle">Audit trail screen with filters</text>
+
+      <path class="line" d="M210 48C270 48 270 120 316 130" marker-end="url(#a5)"/>
+      <path class="line" d="M210 120C260 120 280 135 316 140" marker-end="url(#a5)"/>
+      <path class="line" d="M210 192C260 192 280 160 316 155" marker-end="url(#a5)"/>
+      <path class="line" d="M210 264C290 264 290 180 316 170" marker-end="url(#a5)"/>
+      <path class="line" d="M510 125C560 125 570 78 616 78" marker-end="url(#a5)"/>
+      <path class="line" d="M510 165C560 165 570 188 616 188" marker-end="url(#a5)"/>
+    </svg>
+    <div class="legend">
+      <span>Also recorded: firewall rule changes, idle rule changes, department deactivation and plan changes. Records are kept for 365 days; the clean-up task that removes older ones exists but is not switched on yet.</span>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="num">6</span>What is built</h2>
+  <p class="sub">All 14 sub-tasks of the story, including the six that were first set aside, are built and in review.</p>
+  <div class="grid">
+    <div class="card col ok">
+      <h3>Built (awaiting review)</h3>
+      <ul>
+        <li>AWS connection check with clear errors; one connection per organisation, set up by the Super Admin</li>
+        <li>See servers, limited to the department</li>
+        <li>Create with the wizard, size suggestions, tags and department; a Create server button on My Department for a department admin</li>
+        <li>Server limit by plan (Free 20, Pint 50, Quartz 300, Gallon unlimited), with a clear refusal at the limit</li>
+        <li>Start, stop, restart, pause, resume</li>
+        <li>Terminate with confirmation</li>
+        <li>Resize and edit name, labels and department</li>
+        <li>One tested permission table; read-only users cannot write</li>
+        <li>Audit record of user and automatic actions, kept for 365 days, and an Audit trail screen with filters</li>
+        <li>Idle shutdown: servers with a rule are stopped when idle (off until a rule exists); a department can have its own rule</li>
+        <li>Capacity changes: grow the root disk, replace security groups, join or leave a load balancer (owner or staff)</li>
+        <li>Manage Servers screens for the idle rule and the capacity changes, and a clear message when an RDP file cannot be downloaded</li>
+        <li>Status refreshes every 5 seconds while a server starts or stops</li>
+        <li>Health readings: memory and disk say that the CloudWatch Agent is needed when it is not installed (status only)</li>
+        <li>Performance Alert page on real alerts, with a history of every threshold crossing, an evaluation window of 1, 3, 6, 12 or 24 hours per alert, and a limit by plan (Free 2, Pint 10, Quartz 50, Gallon unlimited)</li>
+        <li>Cost alerts: the message states the period it covers; a department that reaches 100% of its monthly limit alerts the organisation owner</li>
+        <li>Reports page: a cost-and-performance report and a usage audit report (who opened which server and for how long), both with filters and a CSV export; reports are not part of the Free plan</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer>Source: <code>tasks.md</code>, <code>requirements.md</code>, the release note and the FREETIER-455 ticket, as of 12 Nov 2026. Automated tests on 12 Nov: server-side 3,307 passed and 1 failed (a billing weekly summary test unrelated to this work), screen tests 1,010 passed. Part of the walkthrough was run on a real AWS test account on 12 Nov (create, pause and resume, idle rule, security groups, disk, audit list, terminate); the rest was tested with AWS simulated.</footer>
+</div>

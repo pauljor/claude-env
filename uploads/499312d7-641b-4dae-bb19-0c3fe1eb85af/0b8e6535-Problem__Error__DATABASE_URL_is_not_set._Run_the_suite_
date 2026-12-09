@@ -1,0 +1,2 @@
+Error at c:\_GITHUB\_DEV1\homeschool\e2e\playwright.config.ts:38:11 (playwright)
+Error: DATABASE_URL is not set. Run the suite with `npm run e2e`: it creates a database of its own from E2E_ADMIN_DATABASE_URL and drops it afterwards. To run `playwright test` yourself, set DATABASE_URL to a throwaway database (not the one in backend/.env); the data stays there.

@@ -44,14 +44,15 @@ Identify: completed deliverables, in-progress work, pending work, blockers and d
 
 ## 2. Classify
 
-Per workstream, one headline state chosen from evidence, never from a README alone:
+**The unit of the report is the feature or area, not the checklist item.** Group the work into features or areas a nontechnical reader recognises (usually the ticket's sub-tasks or the spec's themes; merge small checklist sections into one area and name each area in plain words). Give each area one headline state chosen from evidence, never from a README alone; the area is Done only when all of its checklist items are checked. Checklist items are used only to compute that state and the per-area count; they are not listed one by one.
 - **Done:** all non-gated tasks checked, the Definition of Done checked, verification evidence present.
 - **In progress:** some tasks done and work continuing (name the branch if known).
 - **To do:** planned, not started.
 - **Blocked:** waiting on an open question, a dependency or a decision; name it and who must answer.
+- When every area is built and tested only in a simulated environment and one separate step (a real-environment check) is still open, mark the areas Done, say on each card under **Left** that the real check is pending, and show that step as its own blocked or to-do area. Do not mark an area Done on a document's word alone.
 - **Implemented, unverified** and **draft** (spec not approved) are shown as their own labels, not as done.
 
-Percentages are `checked / total` planned items from the checklist of record and the report says so; add requirement coverage beside them when section sizes differ. Count only what can be computed reliably. An expected failure (a check that is red on purpose, shown as XFailed or "expected") is labelled expected; a real defect is a finding or bug, never hidden.
+Headline figures count **areas** (for example 11 of 15 areas done); beside them show the checklist item count (`checked / total` from the checklist of record, partly done items counted as in progress) and say so; add requirement coverage beside them when section sizes differ. Count only what can be computed reliably. An expected failure (a check that is red on purpose, shown as XFailed or "expected") is labelled expected; a real defect is a finding or bug, never hidden.
 
 ## 3. What the report must answer
 
@@ -59,21 +60,23 @@ Percentages are `checked / total` planned items from the checklist of record and
 
 Keep it short and about outcomes, not implementation. Reviewable in one to two minutes. Prioritize: major completed deliverables, measurable outcomes, critical blockers and risks, work in progress, immediate next steps, then essential detail only.
 
-## 4. Structure (five to seven compact sections; combine or omit when the data does not support one)
+## 4. Structure (five to eight compact sections; combine or omit when the data does not support one)
 
-**A. Executive summary (top).** Title, reporting period if known, overall status (one phrase with a status label), three to five supported key metrics or highlights, the most important accomplishment, the most significant blocker or risk. Add a plain "how to read the numbers" note (what an "item" is, where the percentage comes from).
+**A. Executive summary (top).** Title, reporting period if known, overall status (one phrase with a status label), three to five supported key metrics or highlights (areas done, in progress, blocked first), the most important accomplishment, the most significant blocker or risk. Add a plain "how to read this" note (what an area is, what "done" means, where the item counts come from, what was not re-run).
 
-**B. Key accomplishments (most prominent).** The biggest completed outcomes: features delivered, tests built and run with results, bugs found and fixed, documentation, milestones. For each: **Completed** (what) and **Impact** (why it matters, in plain language). Separate real outcomes from started or investigated work.
+**B. Done (the finished areas).** A section titled "Done: N areas". One card per area (5px green left border): `h3` with the badge and the area name, then **Delivered** (what a user can now do, in plain words) and **Left** (what still stands between this area and fully proven, for example a real-environment check; "nothing" when true). Separate real outcomes from started or investigated work, which belongs under In progress.
 
-**C. Project status overview.** DONE, IN PROGRESS, TO DO, BLOCKED as status cards plus a compact table per workstream (with items done / total and the latest evidence and its date). Blocked is shown apart from ordinary to-do.
+**C. In progress (the areas being finished).** A section titled "In progress: N areas". Same card shape with a blue left border: **Delivered** (what already works) and **Still to do** (what remains, with the area's item count when it helps). Omit the section when no area is in progress.
 
-**D. Path to completion (diagram).** A status-board SVG with one row per workstream or ticket (a small uppercase row title above each row), rounded boxes in a row joined by arrows (bold title, muted one-line status under it), box colors by status (green done, amber waiting or to confirm, red blocked, gray not started or not planned; a dashed arrow for an optional or unplanned step), colors taken from the page's CSS variables so light and dark both work, and a legend underneath. Directly below it, a card with a numbered vertical step list (numbered circles joined by a line; each step bold with a status badge and one muted detail line). Add a follow-up table (`Follow-up | Owner | Target date`) only if sources name owners or dates; otherwise do not invent them. Other diagrams (a testing flow) only if they add meaning. Inline SVG or CSS so the file stays self-contained; Mermaid only with a readable static fallback.
+**C2. Blockers.** A section titled "Blockers: N areas". Same card shape with a red left border: **What is blocked**, **Why**, **What unblocks it** (and who must act, only if a source names them). Blocked is shown apart from ordinary to-do. Omit the section when nothing is blocked; never draw an empty one.
 
-**E. In progress, pending and blocked.** Compact table `Item | Status | What's needed | Next action`. For a blocked item: what is blocked, why, what unblocks it, who must act if known. No owners or deadlines unless a source states them.
+**C3. Status by area.** Two charts side by side (donut of areas by status with legend and counts; bar chart of checklist items done per area with value labels), then a compact table `Area | Status | What is left or blocking | Ticket` (one row per area). A muted note explains where the counts come from and the date of the run figures. Areas that are to do (not started) get a row and appear in the donut; if there are any, add a short "To do" card list after Blockers.
 
-**F. Next steps.** Three to five short actions, ordered: blockers that stop other work, critical defects or unresolved failures, work to finish current deliverables, then improvements.
+**D. Path to completion (diagram).** A status-board SVG with one box per area, grouped into rows of related areas (a small uppercase row title above each row), rounded boxes in a row joined by arrows (bold title, muted one-line status under it), box colors by status (green done, blue in progress, amber waiting or to confirm, red blocked, gray not started or not planned; a dashed arrow for an optional or unplanned step), colors taken from the page's CSS variables so light and dark both work, and a legend underneath. Directly below it, a card with a numbered vertical step list (numbered circles joined by a line; each step bold with a status badge and one muted detail line). Add a follow-up table (`Follow-up | Owner | Target date`) only if sources name owners or dates; otherwise do not invent them. Other diagrams (a testing flow) only if they add meaning. Inline SVG or CSS so the file stays self-contained; Mermaid only with a readable static fallback.
 
-**G. Team attention.** Only when there are real risks, open decisions, dependencies or requests for help, in business language (question or request, why it matters, who answers; say "no owner named" if the plan names none). Omit the section otherwise; never show an empty warning. Put stale or contradictory documents in a short "Data notes" line under it.
+**E. Next steps.** Three to five short actions, ordered: blockers that stop other work, critical defects or unresolved failures, work to finish current deliverables, then improvements.
+
+**F. Team attention.** Only when there are real risks, open decisions, dependencies or requests for help, in business language (question or request, why it matters, who answers; omit the owner when the plan names none; never write "no owner named"). Omit the section otherwise; never show an empty warning. Put stale or contradictory documents in a short "Data notes" line under it.
 
 ## 5. Design and technical requirements
 
@@ -83,18 +86,18 @@ Keep it short and about outcomes, not implementation. Reviewable in one to two m
   - Page: `.wrap` max-width 1040px, `#f5f7fa` background, system font stack, 16px/1.5. Header is an `h1` (1.7rem) plus one muted line giving the report date and scope. Every section is a `<section aria-labelledby>` with an `h2` that has a 2px bottom border. No sticky bars, tabs or heavy animation.
   - Tokens on `:root`: `--bg --card --text --muted --line` and paired `--green/--green-bg`, `--blue/--blue-bg`, `--gray/--gray-bg`, `--red/--red-bg`, `--amber/--amber-bg`; the dark set sits under `@media (prefers-color-scheme:dark){:root:not([data-theme="light"])}`. Cards are 10px-radius, 1px `--line` border.
   - Badges: small uppercase pill (`.badge`, .78rem, bold) in classes `done`, `prog`, `todo`, `blocked`, `risk` (amber, for at risk, draft, to confirm, implemented-unverified, gated). Always the status word inside the badge.
-  - Executive summary: one card holding the badge(s), one bold headline sentence, a grid of metric tiles (big coloured number, muted caption; colour by meaning), then two labelled lines "Biggest accomplishment" and "Biggest blocker or risk" (small uppercase `.lbl`), then the "how to read the numbers" note.
-  - Key accomplishments: a stack of cards with a 5px coloured left border (green done, amber for plan-only or partly done); each has an `h3` with a badge and title, then "Completed" and "Impact" lines using the `.lbl` label.
-  - Status overview: four cards (DONE / IN PROGRESS / TO DO / BLOCKED, each badge, a big number, a muted caption) followed by a bordered, horizontally scrollable table `Work | Status | Items | Latest evidence`; a progress bar under every item count is **required**; a muted note explains where the item counts come from.
+  - Executive summary: one card holding area-count badges ("11 areas done", "3 in progress", "1 blocked"), one bold headline sentence about areas, a grid of metric tiles (areas done of total, in progress, blocked, tests passed with their date, open questions), a stacked status bar of areas with legend, then two labelled lines "Biggest accomplishment" and "Biggest blocker or risk" (small uppercase `.lbl`), then the "how to read this" note.
+  - Done, In progress and Blockers: three sections, each a stack of cards with a 5px coloured left border (green, blue, red). Each card has an `h3` with a badge and the area name, then two `.lbl` lines: Done cards use "Delivered" and "Left"; In progress cards "Delivered" and "Still to do"; Blocker cards "What is blocked", "Why" and "What unblocks it". The section headings carry the counts ("Done: 11 areas").
+  - Status by area: two cards side by side (donut of areas by status; bar chart of items done per area with value labels such as `13/14`), then a bordered, horizontally scrollable table `Area | Status | What is left or blocking | Ticket`, then a muted note on where the counts come from. Do not list individual checklist items.
   - Path to completion: the SVG status board and numbered step card described in section D, with a one-line muted lead sentence above it. Table headers are small uppercase on a gray background.
-  - Team attention: one amber box with a 5px amber left border and a bullet list, each bullet starting with a bold subject (for example "Backend team:" or "Test AWS account (no owner named):"); the "Data notes" paragraph sits under it in muted small text.
+  - Team attention: one amber box with a 5px amber left border and a bullet list, each bullet starting with a bold subject (for example "Backend team:" or "Test AWS account:"); the "Data notes" paragraph sits under it in muted small text.
   - Footer: top border, muted small text: `Developer: <name> · <date> · Sources: <short list>`. Take the name from the project or the ticket assignee and say so in the completion summary; omit it when none is known.
 - **Visuals are required, not optional (the user's standing request).** Every report shows its numbers as pictures as well as words, all drawn from counts computed in step 1 (never invented), built with inline SVG or CSS and the page's colour variables so both themes work:
-  1. an **overall progress bar** (done / planned items, with the percentage and what it counts) in the executive summary;
-  2. a **progress bar per workstream** in the status table;
-  3. a **stacked status bar or donut chart** of all planned items split into done, in progress, to do and blocked, with a legend and the counts;
-  4. a **bar chart** of one more reliable measure when the sources have it (estimated days per workstream, tests passed and failed per suite, items per section), with value labels;
-  5. the **status-board diagram** and numbered step list of section D.
+  1. a **stacked status bar** of the areas (done, in progress, to do, blocked, with legend and counts) in the executive summary;
+  2. a **donut chart** of areas by status in Status by area;
+  3. a **bar chart** of checklist items done per area, with value labels (or another reliable per-area measure such as estimated days or tests passed and failed per suite);
+  4. a **progress bar** for any per-area item count shown in a table;
+  5. the **status-board diagram** (one box per area) and numbered step list of section D.
   Give every chart a text title, a legend or value labels, an `aria-label`/`role="img"` and a table or sentence with the same numbers, so colour is never the only cue. Skip a chart only when its data does not exist, and say so in one line instead of drawing an empty one.
 - Status colors, always with a text label or icon, never color alone: green = completed, blue = in progress, gray = pending, red = blocked or critical, amber = at risk or needs attention. Light and dark schemes via CSS variables and `prefers-color-scheme`.
 - Avoid heavy animation, big blocks of text, jargon, repeated information, long lists of minor tasks, raw logs and stack traces. It should feel like a dashboard, not a debugging document. The `html-report` and `artifact-design` guidance may be used for the page.

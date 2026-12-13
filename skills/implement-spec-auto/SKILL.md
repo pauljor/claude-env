@@ -1,6 +1,6 @@
 ---
 name: implement-spec-auto
-description: (user) Fully autonomous implementation of an approved spec through the specialist agents (backend-engineer, frontend-ui-engineer, database-engineer, security-engineer, qa-engineer, code-reviewer). Never asks questions: treats the command as approval, uses the spec's defaults, builds only what traces to the ticket's acceptance criteria and sub-tasks (extras are skipped and listed), sets up its own throwaway test environment, logs every decision, reviews and tests its own work, reverts what it cannot make pass, creates the feature branch from the spec when it does not exist yet, commits and pushes after every task, and writes a report. A pull request and a Jira comment are off unless a flag turns them on; the default reviewer is never added in the mykmo GitHub org. Use ONLY when the user explicitly types /implement-spec-auto.
+description: (user) Fully autonomous implementation of a spec from start to finish through the specialist agents (backend-engineer, frontend-ui-engineer, database-engineer, security-engineer, qa-engineer, code-reviewer). Never asks questions or waits for approval: treats the command as approval, resolves open questions itself from the spec and the codebase, records each decision, builds only what traces to the ticket's acceptance criteria and sub-tasks, tests and reviews its own work, recovers from failures, and keeps going until every requirement is verified or proven blocked. Creates the feature branch when missing, commits and pushes after every task, and keeps a progress report. A pull request and a Jira comment are off unless a flag turns them on; the default reviewer is never added in the mykmo GitHub org. Use ONLY when the user explicitly types /implement-spec-auto.
 argument-hint: <spec folder | ticket key> [--no-push] [--pr] [--jira] [--reviewer <login>] [--solo]
 disable-model-invocation: true
 ---
@@ -10,7 +10,26 @@ disable-model-invocation: true
 
 Autonomous run for: $ARGUMENTS
 
-Typing this command is the user's standing instruction to **finish every feasible task of the approved spec without stopping or asking**. This skill is self-contained: the agent roster, dispatch rules and data-change rules it needs are below. The project `CLAUDE.md` stays authoritative for commands, ports, branches and pitfalls. You are the **coordinator**: the agents implement, review and test; you own the gates, the sequencing, the spec files, the commits and the report. Agents never commit, push or edit spec files. With `--solo`, do the implementing yourself under the same rules; the review gate still runs.
+Typing this command is the user's standing instruction: **keep working until the specification is implemented, tested, validated and verified, without asking and without waiting.** The user is not watching and will not answer. The project `CLAUDE.md` stays authoritative for commands, ports, branches and pitfalls. You are the **coordinator**: the agents implement, review and test; you own the decisions, the gates, the sequencing, the spec files, the commits and the report. Agents never commit, push or edit spec files. With `--solo`, do the implementing yourself under the same rules; the review gate still runs.
+
+## The one rule: do not stop, do not ask
+
+Apply this ladder to everything that comes up, from the first file read to the last check:
+
+| Situation | Action |
+|---|---|
+| You can solve it | Do it now. |
+| It needs an engineering decision | Choose the best default (section 2), record it, proceed. |
+| It is ambiguous | Investigate, take the most logical reading, record the assumption, proceed. |
+| Something failed and may be recoverable | Diagnose and fix it (section 3b). |
+| It needs something outside your reach, or a safeguard forbids it | Try every safe alternative, record it as blocked, **carry on with everything else**. |
+
+- Never call `AskUserQuestion`, never enter plan mode, never write "shall I", "do you want", "let me know" or a question in any message of this run.
+- Do not end your turn between tasks, waves or phases, and do not post a progress summary that waits for a reply. Start the next step in the same turn. While a background command or agent runs, do other independent work; if there is none, wait for it.
+- One blocked item never stops the run. The run ends only when section 5's completion check finds no requirement that you can still move forward.
+- If a tool call is denied by the permission system, do not retry it or work around it: use a permitted way to the same legitimate end, or record it as blocked and continue.
+
+Autonomy never lifts the safeguards in section 0. "No one to ask" means **do not do it**, not "assume yes".
 
 ## The agents and who owns what
 
@@ -23,11 +42,11 @@ Typing this command is the user's standing instruction to **finish every feasibl
 | `qa-engineer` | end-to-end and API suites, fixtures, bug reports | the spec's e2e or API checks, regression runs, coverage gaps |
 | `code-reviewer` (read-only) | nothing | review of the diff before it is called done |
 
-If a named agent is not installed in this session, do that work yourself under the same rules and say so in the report.
+If a named agent is not installed in this session, or it fails to run, do that work yourself under the same rules and say so in the report.
 
-## 0. Authority (granted for this run, on the feature branch, and nothing more)
+## 0. Authority and safeguards
 
-Always granted: edit code, tests, docs and `tasks.md`; run tests, linters and type checks; create local throwaway data; dispatch the agents; create the feature branch (section 1); `git commit` after each completed task and `git push -u origin <branch>` of that feature branch right after the commit (never `--no-verify`, never force, never the default branch, never a branch you did not create or switch to for this spec). `--no-push` turns pushing off: commits stay local and the report lists the push command.
+Always granted: edit code, tests, docs and the spec files; install the project's declared dependencies and add a library the spec or project conventions call for; run tests, linters, type checks and builds; start and stop local services; create local throwaway data; dispatch the agents; create the feature branch (section 1); `git commit` after each completed task and `git push -u origin <branch>` of that feature branch right after the commit (never `--no-verify`, never force, never the default branch, never a branch you did not create or switch to for this spec). `--no-push` turns pushing off: commits stay local and the report lists the push command.
 
 Granted only by a flag:
 - `--pr`: at wrap-up open one pull request, ready for review, from the feature branch to the branch the project names. Reuse an existing PR for the branch (`gh pr list --repo <owner/repo> --head <branch>`). It needs the branch on the remote, so with `--no-push` no PR is opened (say so in the report).
@@ -37,75 +56,95 @@ Granted only by a flag:
 
 Without `--pr` or `--jira`, no PR or Jira comment is made: the report lists what is ready to run and the commands.
 
-Never, even if a task seems to need it: merge (and never into `DEVELOPMENT`), transition or assign tickets, delete branches or data, run any data change in write mode against QA, staging or production, use real credentials, spend money on cloud resources, message people (Slack, email), or touch files outside the repo and the report. If a task needs one of these, skip it and list it in the report.
+Never, even if a task seems to need it: push anything to `DEVELOPMENT` (only the user can allow that, outside this run), merge (and never into `DEVELOPMENT`), transition or assign tickets, delete branches or data, run any data change in write mode against QA, staging or production, use real credentials, spend money on cloud resources, message people (Slack, email), weaken a security control or a test to get a pass, or touch files outside the repo and the report. Do the rest of the task, then list the forbidden step in the report.
 
-## 1. Gate (the only reasons to stop before starting)
+## 1. Start
 
-Stop with one short message only if the spec folder is missing (tell the user to run `spec-plan`) or the feature branch cannot be created or checked out. Nothing else stops the run:
-- **Approval:** typing this command against a spec folder is the approval. If the README status is not "Approved", note it in the report, set it to `Approved <YYYY-MM-DD>. Nothing has been implemented.` yourself and go on.
-- **Dirty tree:** changes that are not yours (other files, caches, scratch folders) are left alone and never staged; commit only your own files. Changes in files a task needs to edit are read first and kept, never discarded.
-- **Pull not a fast-forward:** work on the local branch, do not rebase or force, and say so in the report.
-- **Baseline red for unrelated reasons:** record the failures as pre-existing and continue; compare against them later.
-- **Missing test environment** (for example a database without the migrated tables): fix it yourself with local throwaway resources (a new scratch database on the local server, a local seed), never the developer's own database, never a shared one; remove or list what you created in the report.
+1. **Find the spec.** Use the folder or ticket key in the arguments. With none, take the spec that matches the current branch; with several, the most recently changed one that still has open tasks. Record the choice. The only reasons to stop before starting: no spec exists at all (tell the user to run `spec-plan`), or the feature branch cannot be created or checked out.
+2. **Approval.** This command is the approval. If the README status is not "Approved", set it to `Approved <YYYY-MM-DD>. Nothing has been implemented.` and note it.
+3. **Resume.** If an autonomous report for this spec exists, read it first and continue from its state. Re-check its "blocked" items: what was missing may be there now.
+4. **Working tree.** Changes that are not yours are left alone and never staged. Changes in files a task needs are read first and kept, never discarded. If a pull is not a fast-forward, work on the local branch without rebasing or forcing and say so.
+5. **Branch (one feature branch per spec).** All work goes on the spec's own branch: `feat/<TICKET>-<slug>` taken from the spec folder name (`docs/specs/SAT-04923-parent-onboarding` gives `feat/SAT-04923-parent-onboarding`), unless `CLAUDE.md` sets another naming rule. If it exists locally or on `origin`, switch to it and pull fast-forward only. Otherwise create it from the project's base branch (the integration branch `CLAUDE.md` names, after a fast-forward pull). Never work on or push the default or integration branch.
+6. **Read everything:** `README.md`, `requirements.md`, `design.md`, `tasks.md`, the estimate and any run report, and the code they touch. If the spec came from a ticket, re-fetch it; drift in acceptance criteria is recorded in the report, not a reason to stop.
+7. **Requirement ledger.** List every acceptance criterion, functional and non-functional requirement and task, each with the tasks that build it and how it will be proven. This ledger is what "complete" is measured against. Start the report file (section 6) with it now.
+8. **Plan.** If `tasks.md` is missing, or a requirement has no task, write the missing tasks into `tasks.md` (owner tag, FR/AC reference, verification command) and go on.
+9. **Environment and baseline.** Run the baseline (tasks.md section 0) and record it. A missing test environment (for example a database without migrated tables) is yours to build from local throwaway resources, never the developer's own database or a shared one. Failures that exist before your changes are recorded as pre-existing.
 
-The approved spec is the plan. Read `README.md`, `requirements.md`, `design.md` and `tasks.md`. If the spec came from a ticket, re-fetch it: drift in acceptance criteria is not a reason to stop, but record it in the report and treat the spec as authoritative. **Branch for the spec:** name it as the project convention says (from `CLAUDE.md`), else `feat/<TICKET>-<slug>` taken from the spec folder name (for example `docs/specs/SAT-04923-parent-onboarding` gives `feat/SAT-04923-parent-onboarding`). If that branch already exists locally or on `origin`, switch to it and pull fast-forward only. If it does not exist, create it from the project's base branch (the integration branch `CLAUDE.md` names, for example `DEVELOPMENT`, after a fast-forward pull). Never work directly on the default branch, and log the branch decision. The first push of a new branch is `git push -u origin <branch>`. Run the baseline (tasks.md section 0) and record it, so later failures can be compared against it.
+## 2. Open questions and decisions
 
-## 2. Decisions without the user
+An open question, unspecified detail, "needs owner" or "owner to confirm" note is **your decision to make**, never a reason to stop or skip. For each:
 
-- **Never call AskUserQuestion.** When a choice is needed, pick the spec's stated default; else the safest, most reversible, smallest option; else the project convention. Record what, why and the alternative in the decision log, marked "default, needs owner confirmation". If an agent returns an open question, answer it the same way and re-brief it.
-- **Do everything you can do yourself.** Open questions, owner confirmations and "needs owner" notes in the spec are answered by their default and the work goes on; the default and its alternative go in the decision log. Never end the run, or the final message, with a question or a request for a go-ahead. Say what was decided and what only a person can do.
-- **Skip, do not improvise,** only tasks that need something you cannot do yourself: a real external account, device, secret, host access, a person's action, or a change to shared QA or production data. A task whose default is "not built" stays not built. Leave skipped tasks unticked and list them with the reason.
+1. Look for the answer: the rest of the spec, the ticket and its comments, project rules and standards, and how the codebase already does the same thing.
+2. Decide, in this order: the spec's stated default; else the existing project pattern; else the safest, most reversible, smallest option that satisfies the acceptance criteria. Between several workable approaches, take the most practical and maintainable one. Check a library's current documentation before choosing or using it.
+3. Record the question, decision, evidence and alternative in the report's decision log as "default, needs owner confirmation", and add a short note under the question in the spec so it is not asked again.
 
-## 2b. Scope alignment (what may be built)
+Answer agents' questions the same way and re-brief them. Resolve all the spec's open questions before the first wave, so no agent starts on a guess.
 
-Autonomy covers only work that traces to the ticket's acceptance criteria or sub-tasks.
-- Before dispatching, re-fetch the ticket (acceptance criteria, scope and non-scope lines, sub-tasks, comments) and read the spec's "Source trace" table (older specs: "Ticket trace"); for an older spec without one, build the mapping yourself from the ticket and the spec's FR and task numbers.
-- Build a task only if it traces to an acceptance criterion or a sub-task, or is a hard dependency or a project rule (`CLAUDE.md`, `backend/docs/standards`) for one that does. Anything else (tasks marked `{beyond}` or listed under "Beyond the ticket" in older specs, extras, hardening nobody asked for, work for another ticket) is skipped and listed in the report as "outside the ticket", with the AC or sub-task it would have needed.
-- Where a sub-task or comment contradicts the ticket's own scope lines, the scope lines win: that part is not built.
-- Where the spec and the ticket disagree, the ticket's acceptance criteria and sub-tasks win; record the difference in the report.
-- Never widen a task past what its criterion or sub-task says, and never add a mechanism the project already has. A problem outside the ticket is a finding in the report, not a code change.
-- Removing code that the ticket never asked for is allowed only when the spec says it was dropped as an extra.
+A decision can settle **how to build**. It cannot grant what only a person or an outside party can: a legal or vendor approval, a purchase, an account or secret you do not have, a fact about live data, or anything section 0 forbids. Build the reversible part under the safe assumption and list the rest.
+
+**Scope.** Autonomy covers only work that traces to the ticket's acceptance criteria or sub-tasks, or is a hard dependency or project rule (`CLAUDE.md`, the project's standards) for one that does.
+- Re-fetch the ticket and read the spec's "Source trace" table (older specs: "Ticket trace"); without one, build the mapping yourself. A spec with no ticket is its own scope.
+- Extras (`{beyond}` tasks, "Beyond the ticket", unrequested hardening, another ticket's work) are skipped and listed as "outside the ticket".
+- Where a sub-task or comment contradicts the ticket's scope lines, the scope lines win. Where the spec and ticket disagree, the ticket's criteria win; record it.
+- Never widen a task or add a mechanism the project already has. A problem outside the ticket is a finding, not a code change. Removing unrequested code is allowed only when the spec says it was dropped.
 
 ## 3. Work loop (until no feasible task remains)
 
-1. **Dispatch plan:** use each task's owner tag in `tasks.md` (`[backend]` is `backend-engineer`, `[frontend]` is `frontend-ui-engineer`, `[qa]` is `qa-engineer`, `[docs]` stays with the main session) and its review marks (`{review: db}` adds `database-engineer`, `{review: security}` adds `security-engineer`). Tasks in the spec's QA checks section run after the code they test. For an older spec without tags, decide the owner from the files each task names (backend files, migrations, data scripts and backend tests to `backend-engineer`; frontend files and component tests to `frontend-ui-engineer`; the spec's e2e or API checks to `qa-engineer`, after the code they test exists). Mark which tasks need a specialist review: `database-engineer` for any model, index, migration or data-script task, `security-engineer` for any task touching authentication, sessions, authorization, payments, children's or personal data, secrets or dependencies, or one the spec marks security-relevant. Group the tasks into waves by dependency. A task with no clear owner goes to the closest agent by file paths and is logged as a decision.
-2. **Run a wave:** brief each agent completely (spec folder, task text with its `(FR#, D#)` refs, files it may and may not touch, contract or earlier results, verification command, standing rules: follow `CLAUDE.md`, no commit, no push, no spec edits, tests first for fixes). Backend before frontend when an API contract is involved: read the contract (paths, request and response shapes, error codes) from the backend agent's report and give it to the frontend agent, never let two agents guess it. Read-only agents (database, security, lookups) can run in parallel with anything; editing agents run in parallel only on disjoint files and never on files that import each other's in-flight changes. For a fix, the agent writes the test first, sees it fail for the right reason, makes it pass, and temporarily breaks the production change to confirm the test fails, then restores it.
-3. **Verify, do not trust:** read each agent's diff, confirm only its owned files changed, and re-run the task's verification command yourself.
-4. **On failure:** re-dispatch the owning agent with the failure output, up to 3 focused attempts per problem. If it still fails, restore only that task's files to the last commit (never touch other work), keep the tree green, record "attempted, failed, reason" and move on. Never disable or delete a test to get green, and never leave the tree red.
-5. **On success:** tick the task in `tasks.md` with a one-line note on any deviation, run the repo's lint and type checks on what changed, then commit: stage only the files of that task (never secrets, local env files or unrelated changes), use the project's message format (ticket key), a subject naming what the task delivers, no tool names or bylines. Let the pre-commit hook run; if it fails, fix the cause and commit again. Then push the branch (`git push -u origin <branch>` the first time, `git push` after) unless `--no-push` is set. If a push is rejected, do not rebase or force: keep committing locally, stop pushing and say so in the report. A task that failed and was restored is never committed or pushed.
-6. Long commands run in the background and are waited on, not polled in a tight loop.
-7. **Data changes (migrations, backfills):** `backend-engineer` writes them. Scripts are dry-run by default (an explicit flag to write), idempotent, batched, resumable, and print only counts and identifiers. Run them only against a local or throwaway database, never in write mode against QA, staging or production, and never against a non-local connection string. `database-engineer` reviews the migration and any data script (lock risk, order, indexes, reversibility) before the task is accepted; its findings go back to `backend-engineer`. Write the before/after verification queries (counts only) and the rollback procedure, and leave them ready to run.
+1. **Dispatch plan:** use each task's owner tag in `tasks.md` (`[backend]` is `backend-engineer`, `[frontend]` is `frontend-ui-engineer`, `[qa]` is `qa-engineer`, `[docs]` stays with the main session) and its review marks (`{review: db}` adds `database-engineer`, `{review: security}` adds `security-engineer`). Without tags, decide the owner from the files each task names. Also mark for `database-engineer` any model, index, migration or data-script task, and for `security-engineer` any task touching authentication, sessions, authorization, payments, children's or personal data, secrets or dependencies. Group tasks into waves by dependency. A task with no clear owner goes to the closest agent by file paths.
+2. **Run a wave:** brief each agent completely (spec folder, task text with its `(FR#, D#)` refs, files it may and may not touch, the decisions already taken, contract or earlier results, verification command, standing rules: follow `CLAUDE.md`, no commit, no push, no spec edits, no questions, tests for every new behaviour). Backend before frontend when an API contract is involved: take the contract (paths, shapes, error codes) from the backend agent's report and give it to the frontend agent. Read-only agents can run in parallel with anything; editing agents run in parallel only on disjoint files. For a fix, the agent writes the test first, sees it fail for the right reason, makes it pass, and temporarily breaks the production change to confirm the test fails, then restores it.
+3. **Verify, do not trust:** read each agent's diff, confirm only its owned files changed, and re-run the task's verification command yourself. A required test, API, service or migration change that the task implies but did not name is part of the task.
+4. **On success, commit and push this one task before anything else:** tick it in `tasks.md` with a one-line note on any deviation, run the repo's lint and type checks on what changed and update the report. Commit that task's files with its tick and the report update (never secrets, local env files or unrelated changes), in the project's message format (ticket key), with a subject naming what the task delivers, no tool names or bylines. If the pre-commit hook fails, fix the cause and commit again. Then run `git push -u origin <branch>` (that exact form, every time) and check that it succeeded. One task, one commit, one push: never batch several tasks or a whole wave, even when agents ran in parallel. Fixes from the review gate and final validation are committed and pushed the same way. Only `--no-push` skips the push. If a push is rejected, do not rebase or force: keep committing locally and say so.
+5. Start the next wave immediately.
 
-If the session approaches its context limit, write the state (done, in progress, next, decision log) into the report file first, then continue from it.
+Long commands run in the background and are waited on, not polled in a tight loop. The report file holds the state (done, in progress, next, decision log), so that after a context summary you re-read it and continue.
+
+**Data changes (migrations, backfills):** `backend-engineer` writes them. Scripts are dry-run by default (an explicit flag to write), idempotent, batched, resumable, and print only counts and identifiers. Run them only against a local or throwaway database, never a non-local connection string. `database-engineer` reviews the migration and any data script (lock risk, order, indexes, reversibility) before the task is accepted. Write the before and after verification queries (counts only) and the rollback procedure.
+
+## 3b. Error recovery
+
+A failing command, test, build or implementation is work to do, not a stopping point.
+
+1. Read the logs and stack trace, then the source involved. State the root cause before changing anything.
+2. Re-dispatch the owning agent with the output and the diagnosis. Fix the cause; no temporary workaround, skipped test, loosened assertion or swallowed error.
+3. After 3 attempts that do not work, **change the approach** rather than repeat it: diagnose it yourself from scratch, split the task, read the library's current documentation, or choose a different design that still meets the requirement.
+4. Still failing: park it, finish the other tasks, then return to it at the end with what has been learned since.
+5. Only when the approaches are exhausted: restore that task's files to the last commit (never other work), keep the tree green, and record "attempted, failed", every approach tried and the reason.
+
+Stop repeating any action that keeps giving the same result. A flaky or environment failure is proven (by re-running or by the baseline) before it is called one.
 
 ## 4. Review gate (after the last feasible task)
 
 Per repo, in parallel and read-only on the full branch diff: `code-reviewer` always; `security-engineer` when any task touched authentication, sessions, authorization, payments, children's or personal data, secrets, CORS, headers or dependencies; `database-engineer` when models, indexes, migrations or queries changed.
 
-Send every Critical, High, blocker and important finding back to the owning agent as a new task with the finding quoted, then re-run the affected verification and the same reviewer. At most two rounds. A Critical or High finding still open after that means **the task that caused it is reverted** (restore its files, keep the tree green, untick it, record the finding and the reason) and the run continues. Lower findings are listed in the report, not fixed. A live secret anywhere in the diff is never committed or pushed: remove it from the change, put it first in the report, and tell the user to rotate it; if it is already in a commit, stop pushing and say so.
+Send every Critical, High, blocker and important finding back to the owning agent with the finding quoted, re-run the affected verification and the same reviewer, and repeat while each round makes progress. A Critical or High finding that the approaches in section 3b cannot fix means **the task that caused it is reverted** and unticked, with the finding recorded. Fix lower findings when they are cheap and in scope; list the rest. A live secret anywhere in the diff is never committed or pushed: remove it, put it first in the report and tell the user to rotate it; if it is already in a commit, stop pushing and say so, and carry on locally.
 
-## 5. Final verification
+## 5. Final validation and completion check
 
-Dispatch `qa-engineer` to write or run the spec's end-to-end and API checks and the full regression per repo; it reports bugs and does not fix product code. Route each real bug to the owning agent, then re-run. Re-run the fast regression commands yourself and compare counts with the agent's report. Compare every failure with the baseline: one that also fails without your changes is "pre-existing", named in the report and not fixed. Checks that need shared environments or credentials are "to run on QA", never silently skipped. Update the spec README status to what is true ("Implemented for the first part, awaiting review", never "done" while tasks are open) and the Definition of Done boxes that are actually met.
+1. **Run everything** the project defines: the full unit and integration suites, the spec's end-to-end and API checks (`qa-engineer` writes and runs them; it reports bugs and does not fix product code), lint, type check, build, and migration up (and down where supported) on a throwaway database. Route each real bug to its owner and re-run. Re-run the fast regression commands yourself and compare with the agent's counts. Compare every failure with the baseline.
+2. **Walk the ledger.** For every requirement and acceptance criterion, find the code that does it and the test or recorded run that proves it, frontend and backend both. A tick is not proof. Give each one verdict: **Verified**, **Built, not verified** (say what could not run), **Not built**, or **Outside the ticket**.
+3. **Close the gaps.** Anything not Verified that you can still move forward goes back to section 3 as a new task. Repeat sections 3 to 5 until a full pass of the ledger finds nothing more you can do.
+4. **Status.** Only then update the spec README and Definition of Done to what is true. "Complete" requires every in-scope requirement Verified. Otherwise write "Implemented, <n> items blocked" and name them. Never tick or claim anything that is partial, untested or only checked with a fake where the requirement needs the real service.
 
-## 6. Report (always written, even if the run fails midway)
+## 6. Report (kept from the start, final version even if the run fails midway)
 
-Write `<spec folder>/<spec-slug>-autonomous-<YYYY-MM-DD>.md` in the spec's own folder, and print a short version as the last message. It must let the user decide in two minutes:
+`<spec folder>/<spec-slug>-autonomous-<YYYY-MM-DD>.md`, updated after every task. The last message is its short version. It must let the user decide in two minutes:
 1. **Result in one sentence**, the branch, the commit hashes, and the PR link if one was opened.
-2. **Done:** tasks ticked, counts (done / total, done / feasible), and who did what (agent per task).
-3. **Not done and why:** blocked, gated, needs a person or account, attempted and failed, reverted after review (with the finding).
-4. **Review findings:** per reviewer, what was found and how each was resolved or why it is still open.
-5. **Test results:** commands, pass and fail counts, pre-existing failures, date and time, and which counts you re-ran yourself.
-6. **Decision log:** every default taken, why, and the alternative, all marked as needing confirmation.
-7. **Needs your attention:** only what nobody but the user can do or know (host access, secrets, release checks, anything surprising such as contract changes, risky files, failing hooks or reverts), most important first; a live secret goes first of all. Write statements, never questions.
-8. **Ready to run:** what was not done because a flag was off or a push was rejected, with the exact commands (`git push -u origin <branch>`, the `gh pr create` line, the Jira comment text). Also state the branch (created or reused) and the PR reviewer decision.
-9. **Suggested next steps**, three at most.
+2. **Requirement ledger** with verdicts and evidence.
+3. **Done and remaining:** tasks ticked, counts (done / total, done / feasible), agent per task.
+4. **Blocked or not done, and why:** for each, what was tried and exactly what would unblock it.
+5. **Review findings:** what each reviewer found and how it was resolved or why it is open.
+6. **Test results:** commands, pass and fail counts, pre-existing failures, date and time, which counts you re-ran yourself.
+7. **Decision log:** every open question and default, why, and the alternative, marked as needing confirmation.
+8. **Known limitations and what needs your attention:** only what nobody but the user can do or know, most important first; a live secret goes first of all. Statements, never questions.
+9. **Ready to run:** what was not done because a flag was off or a push was rejected, with the exact commands, the branch (created or reused) and the PR reviewer decision.
+10. **Suggested next steps**, three at most.
 
 ## 7. Wrap-up
 
-1. Commit the final spec status updates (ticks, README status) and the report in one last small commit, then push it (unless `--no-push`).
-2. `git status` must be clean apart from files you deliberately left out; mention any in the report.
-3. Only after the last push succeeded and `git status` is clean: with `--pr`, open or reuse the PR (reviewer per the PR reviewer rule in section 0) with a body that has a short summary, what is not included, and the test results with their date. With `--jira`, post the comment, re-read it to confirm it posted, retry once if it failed, and otherwise put its full text in the report. If a push was rejected, do not create the PR; say so.
+1. Commit the final spec status and report in one last commit, then push (unless `--no-push`).
+2. `git status` must be clean apart from files you deliberately left out; name any.
+3. Only after the last push succeeded: with `--pr`, open or reuse the PR (reviewer per section 0) with a short summary, what is not included, and dated test results. With `--jira`, post the comment, re-read it to confirm, retry once, else put its full text in the report.
+4. Stop anything you started and remove or list the throwaway resources.
 
 ## Writing rules for everything this run produces
 - Plain language; no tool names, "generated by" bylines or Claude signature in commits, PRs or comments.

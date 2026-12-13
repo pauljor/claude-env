@@ -10,7 +10,7 @@ $inv = [System.Globalization.CultureInfo]::InvariantCulture
 $ContextWarnPercent = 60
 $ContextHighPercent = 80
 # Plan expiry is not exposed by Claude Code; copy it from claude.ai > Settings > Billing and update on renewal.
-$PlanExpires = [datetime]'2026-12-10'
+$PlanExpires = [datetime]'2027-01-11'
 $PlanWarnDays = 7
 
 $esc   = [char]27

@@ -81,6 +81,61 @@ function Get-Branch($dirs) {
     return 'n/a'
 }
 
+# Spec progress: the checked-out branch feat/<TICKET>-<slug> maps to docs/specs/<TICKET>-<slug>/tasks.md in the repo;
+# a task line is "- [x] 1.1 ..." (done) or "- [ ] 1.1 ..." (open). No matching spec folder: the line is left out.
+function Get-SpecProgress($dirs) {
+    if (-not (Get-Command git -ErrorAction SilentlyContinue)) { return $null }
+    foreach ($d in $dirs) {
+        if (-not $d -or -not (Test-Path -LiteralPath $d)) { continue }
+        $branch = (git -C $d symbolic-ref --short -q HEAD 2>$null)
+        $top = (git -C $d rev-parse --show-toplevel 2>$null)
+        if (-not $branch -or -not $top) { continue }
+        $specs = Join-Path "$top".Trim() 'docs/specs'
+        if (-not (Test-Path -LiteralPath $specs)) { continue }
+        $slug = "$branch".Trim() -replace '^[^/]+/', ''
+        $dir = Join-Path $specs $slug
+        if (-not (Test-Path -LiteralPath $dir) -and $slug -match '^([A-Za-z]+-\d+)') {
+            $hit = Get-ChildItem -LiteralPath $specs -Directory | Where-Object { $_.Name -like "$($Matches[1])-*" } | Select-Object -First 1
+            if ($hit) { $dir = $hit.FullName }
+        }
+        $tasks = Join-Path $dir 'tasks.md'
+        if (-not (Test-Path -LiteralPath $tasks)) { continue }
+        $lines = Get-Content -LiteralPath $tasks
+        $done = @($lines | Where-Object { $_ -match '^\s*- \[[xX]\] \d' }).Count
+        $open = @($lines | Where-Object { $_ -match '^\s*- \[ \] \d' }).Count
+        $busy = @($lines | Where-Object { $_ -match '^\s*- \[~\] \d' }).Count
+        $total = $done + $open + $busy
+        if ($total -eq 0) { continue }
+        $pct = [int][math]::Round(100 * $done / $total)
+        $color = if ($done -eq $total) { $Green } elseif ($done -eq 0 -and $busy -eq 0) { $Yellow } else { $Green }
+        return "Spec: $(Paint (Split-Path -Leaf $dir)) $(Paint "$done/$total ($pct%)$(if ($busy -gt 0) { " | $busy working" })" $color)"
+    }
+    return $null
+}
+
+# Planning progress: the spec-plan skill rewrites ~/.claude/spec-plan-progress.json at the start of each step
+# ({"slug","step","total","label","dir","updated"} with updated in epoch seconds) and deletes it when it stops.
+# The line shows only while the file is fresh (a crashed run goes quiet after 45 minutes) and belongs to this folder.
+function Get-PlanProgress($dirs) {
+    $file = Join-Path $HOME '.claude/spec-plan-progress.json'
+    if (-not (Test-Path -LiteralPath $file)) { return $null }
+    $p = $null
+    try { $p = Get-Content -LiteralPath $file -Raw | ConvertFrom-Json } catch { return $null }
+    if (-not $p -or -not $p.total -or [int]$p.total -le 0) { return $null }
+    $age = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds() - [long]$p.updated
+    if ($age -gt 2700 -or $age -lt -60) { return $null }
+    $mine = $false
+    foreach ($d in $dirs) {
+        $a = ("$d" -replace '\\', '/').TrimEnd('/').ToLowerInvariant()
+        $b = ("$($p.dir)" -replace '\\', '/').TrimEnd('/').ToLowerInvariant()
+        if ($a -and $b -and ($a -eq $b -or $a.StartsWith("$b/") -or $b.StartsWith("$a/"))) { $mine = $true; break }
+    }
+    if (-not $mine) { return $null }
+    $step = [math]::Min([int]$p.step, [int]$p.total)
+    $pct = [int][math]::Round(100 * $step / [int]$p.total)
+    return "Planning: $(Paint $p.slug) $(Paint "step $step/$($p.total) $($p.label) ($pct%)" $Yellow)"
+}
+
 $data = $null
 try { $data = [Console]::In.ReadToEnd() | ConvertFrom-Json } catch {}
 
@@ -120,4 +175,9 @@ $details = @(
     "Plan: $(Paint $planText $planColor)"
 ) -join ' | '
 $dirName = if ($dirs) { Split-Path -Leaf ($dirs | Select-Object -First 1) } else { 'n/a' }
-[Console]::Out.Write("$(Paint (Get-AccountLabel)) | Dir: $(Paint $dirName) | Effort: $(Paint $effort) | Style: $(Paint $style) | Branch: $(Paint (Get-Branch $dirs))`n$details")
+$specLine = Get-SpecProgress $dirs
+$out = "$(Paint (Get-AccountLabel)) | Dir: $(Paint $dirName) | Effort: $(Paint $effort) | Style: $(Paint $style) | Branch: $(Paint (Get-Branch $dirs))`n$details"
+$planLine = Get-PlanProgress $dirs
+if ($planLine) { $out += "`n$planLine" }
+if ($specLine) { $out += "`n$specLine" }
+[Console]::Out.Write($out)

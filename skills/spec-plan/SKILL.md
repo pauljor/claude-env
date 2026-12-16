@@ -9,13 +9,39 @@ argument-hint: <feature or bug description | ticket key or URL>
 
 Create a spec-driven plan for: $ARGUMENTS
 
-This skill is PLANNING ONLY. Do not edit application code, tests or migrations. The only files you may write are the spec documents below (including `estimate.md` and the how-it-works page). Implementation is a separate step (`implement-spec-auto`), after the user approves.
+This skill is PLANNING ONLY. Do not edit application code, tests or migrations. The only files you may write are the spec documents below (including `estimate.md`, the how-it-works page and `qa-checklist.md`). Implementation is a separate step (`implement-spec-auto`), after the user approves.
 
 ## Where things go
 
 - Specs live in `docs/specs/<slug>/` (`<slug>` = short kebab-case name; prefix with the ticket key when there is one, for example `PROJ-12-class-endpoints`). If the project already keeps specs elsewhere (check `CLAUDE.md` and existing folders), use that location and match the house style of the existing specs.
-- Six files: `requirements.md` (WHAT and WHY), `design.md` (HOW), `tasks.md` (ordered checklist), `estimate.md` (days to build it, 1 story point = 1 working day), `<slug>-how-it-works.html` (a diagram-first page on how the feature works, `<slug>` = the folder name without the ticket key), `README.md` (reading order, summary, status).
+- Seven files: `requirements.md` (WHAT and WHY), `design.md` (HOW), `tasks.md` (ordered checklist), `estimate.md` (days to build it, 1 story point = 1 working day), `<slug>-how-it-works.html` (a diagram-first page on how the feature works, `<slug>` = the folder name without the ticket key), `qa-checklist.md` (the checklist for manual testing, written by the `spec-qa-checklist` skill), `README.md` (reading order, summary, status).
+- **Manual tests live only in `qa-checklist.md`.** `tasks.md` has no manual-test, manual-QA or walkthrough task, `estimate.md` prices none, and the Definition of Done lists none. Automated checks (unit, component, API, end-to-end) stay in `tasks.md`.
 - Put the author in the header exactly as the project's existing specs do (for example `Developer: <name>`); never the tool's name.
+
+## Show progress in the statusline
+
+The user's statusline (`~/.claude/statusline.ps1`) shows a `Planning:` line while this skill works, read from `~/.claude/spec-plan-progress.json` (outside the repo, never committed). Rewrite that file at the **start of every step below**, with the shell, in one command:
+
+```
+printf '{"slug":"%s","step":%s,"total":12,"label":"%s","dir":"%s","updated":%s}' "<slug or short name>" <n> "<label>" "$(pwd -W 2>/dev/null || pwd)" "$(date +%s)" > ~/.claude/spec-plan-progress.json
+```
+
+| step | label |
+|---|---|
+| 1 | Understand the request |
+| 2 | Scope fence |
+| 3 | Research the codebase |
+| 4 | Write requirements |
+| 5 | Write design |
+| 6 | Write tasks |
+| 7 | Write estimate |
+| 8 | Write how-it-works page |
+| 9 | Write manual test checklist |
+| 10 | Write README |
+| 11 | Self-review |
+| 12 | Present |
+
+Use a short working name as the slug until the spec folder name is known, then the folder name. Steps 1 and 1b are steps 1 and 2; the process steps 2 to 7 below are steps 3 to 8; 7b is step 9; 8 and 9 are steps 10 and 11; 10 is step 12. **Delete the file** (`rm -f ~/.claude/spec-plan-progress.json`) as soon as you present the plan, whenever you stop to ask the user a question, and if the run ends early, so the line only shows while the skill is actually processing. The statusline also ignores a file older than 45 minutes.
 
 ## Process
 
@@ -54,7 +80,7 @@ Context (what exists, cited), Key Design Decisions (`D1`..., with rationale and 
 Numbered sections starting with `## 0. Pre-flight` (green baseline). Tasks are `- [ ] 1.1 [owner] <action with file path> (FR#, D#) {review: ...}` (name the source too, for example `(FR3, AC2, sub-task 196)`; a task with no source is deleted, never marked and kept), small and independently verifiable, ordered pre-flight, data, logic, API, UI, gated work, QA checks, verification and docs, Definition of Done. Tests sit next to the code they cover.
 - **Owner tag** (required on every task, so `implement-spec-auto` dispatches the right agent): `[backend]` for backend code, migrations, data scripts and backend tests (`backend-engineer`); `[frontend]` for frontend source and component tests (`frontend-ui-engineer`); `[qa]` for end-to-end and API suites and fixtures (`qa-engineer`); `[docs]` for spec and documentation work done by the main session. One owner per task; split a task that needs two.
 - **Review mark** (add where it applies): `{review: db}` for any model, index, migration, data-script or query change (reviewed by `database-engineer`); `{review: security}` for any task touching authentication, sessions, authorization, payments, children's or personal data, secrets, CORS or headers, or dependencies (reviewed by `security-engineer`); both can appear as `{review: db, security}`. Take the marks from the specialist research when it ran. A task with no mark gets only the general `code-reviewer` pass.
-- **QA checks section** (a numbered section after the build sections): `[qa]` tasks listing each end-to-end or API check the spec needs, with the AC it proves, the test file and name, the command that runs it and the environment it needs. These run after the code they test exists. Unit and component tests stay with the task that builds the code.
+- **QA checks section** (a numbered section after the build sections): `[qa]` tasks listing each **automated** end-to-end or API check the spec needs, with the AC it proves, the test file and name, the command that runs it and the environment it needs. These run after the code they test exists. Unit and component tests stay with the task that builds the code. **Do not add manual tests here:** no manual walkthrough, manual QA, exploratory or "tester runs" task, in this section or in the Definition of Done; they go in `qa-checklist.md` (step 7b).
 - Put a one-line legend of the tags at the top of `tasks.md`. Include the exact verification commands from `CLAUDE.md`. State the branch convention. Tasks depending on an open question go in a marked "gated" section.
 
 ### 6. Write `estimate.md`
@@ -69,13 +95,16 @@ Size the finished `tasks.md` by following the `spec-estimate` skill (read `~/.cl
 ### 7. Write the how-it-works page
 Once `requirements.md`, `design.md`, `tasks.md` and `estimate.md` are final, build `<slug>-how-it-works.html` in the spec folder by following the `spec-feature-workflow` skill (read `~/.claude/skills/spec-feature-workflow/SKILL.md` and apply it to this folder, including its verification step: parse the HTML and, if a browser is installed, render a screenshot and fix clipped labels). It shows only what the plan builds; excluded, non-goal and Blocked items appear only in its "not in this plan" card; open points are labelled "plan default" or "decision open". The header pill must say plainly that nothing is built yet. It carries no estimate, no ticket history and no tool or author line. Write only this one file; the skill does not touch the other spec files, and this skill still does not commit or push.
 
+### 7b. Write the manual test checklist
+Once the other spec files are final, write `qa-checklist.md` in the spec folder by following the `spec-qa-checklist` skill (read `~/.claude/skills/spec-qa-checklist/SKILL.md` and apply it to this folder). It is the only place manual tests appear: prerequisites, test users, checks with expected results per feature area, the permission table, regression, gated checks, open decisions and sign-off, each check traced to an acceptance criterion. Its status is draft and it says that nothing is built yet. It adds no task to `tasks.md` and no days to `estimate.md`. Write only this file.
+
 ### 8. Write `README.md`
-Title, reading order with one line each (include `estimate.md` and the how-it-works page), a one-paragraph summary, the headline estimate in days (manual and AI-assisted, with the calendar weeks at the project's hours per day), and `## Status`: "Draft, awaiting approval. Nothing has been implemented."
+Title, reading order with one line each (include `estimate.md`, the how-it-works page and `qa-checklist.md`), a one-paragraph summary, the headline estimate in days (manual and AI-assisted, with the calendar weeks at the project's hours per day), and `## Status`: "Draft, awaiting approval. Nothing has been implemented."
 
 ### 9. Self-review
-Every FR maps to an AC, a design element, a test and a task; every task maps to an FR, carries an owner tag and, where it applies, a review mark; every AC that needs an end-to-end or API check appears in the QA checks section; every task is priced in `estimate.md` under the same number and its totals add up; IDs are consistent across the spec files; the how-it-works page matches `design.md` (roles, permissions, states) and shows nothing the spec excludes; no conflict with `CLAUDE.md` or prior specs; open questions carry their defaults.
+Every FR maps to an AC, a design element, a test and a task; every task maps to an FR, carries an owner tag and, where it applies, a review mark; every AC that needs an end-to-end or API check appears in the QA checks section; every task is priced in `estimate.md` under the same number and its totals add up; `tasks.md`, `estimate.md` and the Definition of Done hold no manual-test item, and every check in `qa-checklist.md` traces to an acceptance criterion or a design rule; IDs are consistent across the spec files; the how-it-works page matches `design.md` (roles, permissions, states) and shows nothing the spec excludes; no conflict with `CLAUDE.md` or prior specs; open questions carry their defaults.
 
 **Scope check (any provided source):** walk the "Source trace" table both ways. Every acceptance criterion and every sub-task or requirement has a delivering FR and task (or a stated reason it has none); every FR, NFR, design decision and task traces back to a criterion, a sub-task, a requirement or a comment line of the source. Delete everything you cannot trace, including items a specialist agent recommended, and move the idea to the "Out of scope (not planned)" list if it is worth mentioning. Re-read each sub-task title against the tasks that deliver it and confirm none grew past what the title says. Report the counts in the summary: criteria covered, sub-tasks covered, items left out of scope.
 
 ### 10. Present and stop
-Summarise: folder path, the how-it-works page (path, diagrams included, and whether it was rendered and checked), key decisions, open questions (and what they block), main risks, the ideas left out of scope (listed, not planned), and the estimate (full, gated and MVP days, manual and AI-assisted, with the unit and the hours per day the calendar assumes). Ask the user to approve or adjust. Offer, without doing it, to set the Jira story points and add a plain-language comment. **Do not implement until they approve.** When the user approves (in this conversation, or when they ask you to record it), set the README `## Status` to `Approved <YYYY-MM-DD>. Nothing has been implemented.` and change nothing else; that line is what `implement-spec-auto` checks before it starts. If they approve with changes, make the changes first, then set the status. Never write tokens, passwords or personal data into a spec.
+Summarise: folder path, the how-it-works page (path, diagrams included, and whether it was rendered and checked), the manual test checklist (`qa-checklist.md`, with the number of checks), key decisions, open questions (and what they block), main risks, the ideas left out of scope (listed, not planned), and the estimate (full, gated and MVP days, manual and AI-assisted, with the unit and the hours per day the calendar assumes). Ask the user to approve or adjust. Offer, without doing it, to set the Jira story points and add a plain-language comment. **Do not implement until they approve.** When the user approves (in this conversation, or when they ask you to record it), set the README `## Status` to `Approved <YYYY-MM-DD>. Nothing has been implemented.` and change nothing else; that line is what `implement-spec-auto` checks before it starts. If they approve with changes, make the changes first, then set the status. Never write tokens, passwords or personal data into a spec.

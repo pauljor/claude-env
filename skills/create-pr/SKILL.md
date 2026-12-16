@@ -1,7 +1,7 @@
 ---
 name: create-pr
-description: (user) Open a pull request for the current branch: check that the branch holds only what belongs in it (no .env, secrets, stray files), run the project's checks, push the feature branch, and create the PR against the right base with a clear title and a description built from the real commits, the spec and the test results. Never merges, never signs it. Use when asked to create, open or raise a pull request or PR.
-argument-hint: [base branch] [--draft] [--reviewer <login>] [--ticket <key|url>] [--no-checks]
+description: (user) Open a pull request for the current branch: check that the branch holds only what belongs in it (no .env, secrets, stray files), push the feature branch, and create the PR against the right base with a clear title and a description built from the real commits, the spec and any results already on record. Never merges, never signs it. Use when asked to create, open or raise a pull request or PR.
+argument-hint: [base branch] [--draft] [--reviewer <login>] [--ticket <key|url>]
 ---
 
 <!-- scope-indicator -->
@@ -13,7 +13,7 @@ The project `CLAUDE.md` is authoritative for the base branch, commit and hook ru
 
 ## 0. Authority and limits
 
-- Granted by running this skill: read git state, run the project's checks, push the **current feature branch** (never the default or a protected branch, never force), and create one PR with `gh pr create`.
+- Granted by running this skill: read git state, push the **current feature branch** (never the default or a protected branch, never force), and create one PR with `gh pr create`.
 - Not granted: committing unrelated or uncommitted work without asking, merging (not even "if CI is green"), enabling auto-merge, force-pushing, rewriting the branch history, editing other PRs, changing labels, milestones or projects unless asked.
 - **Never merge into the base branch** from this skill. A PR is opened and left for the named reviewer or merger.
 - **No signature:** no `Co-Authored-By`, no "Generated with" line, no tool name in the title or body, unless the project's own settings require an attribution line.
@@ -49,9 +49,9 @@ If something does not belong, **stop and tell the user** with the file names (ne
 
 If the branch is far larger than one reviewer can read (about 400 changed lines of real code, or several unrelated topics), say so and ask whether to split before opening.
 
-## 3. Check the work
+## 3. Do not run checks
 
-Unless `--no-checks`, run the checks the project documents for the touched areas, from the right folder: typecheck, lint or format check, tests for what changed, and the full suite for a wide change. Use real output. If a check fails, stop and report; do not open a PR on a red branch unless the user says to (then say so in the description). Record what was run, what passed, and what was **not** run (for example a real-browser or end-to-end check, a check that needs a database you do not have).
+Do not run tests, type checks, linters, builds or audits, and do not stop for a failing one. Go straight to the description. Commit hooks still run as usual if a commit is needed. In the description's Testing section, say that no checks were run for this PR and quote only results that are already on record (a spec, a run report, CI), labelled as such. Never claim a result you did not see.
 
 ## 4. Build the title and description
 
@@ -78,7 +78,7 @@ Unless `--no-checks`, run the checks the project documents for the touched areas
 ```
 
 Rules:
-- **Only claim what you verified.** "Frontend only" is stated only after checking the file list. Test counts come from real output.
+- **Only claim what you verified.** "Frontend only" is stated only after checking the file list. Test counts come from a record you read, never from memory.
 - Say plainly what failed, was skipped or was not run; do not hide it.
 - Link the ticket or spec when one exists (`--ticket`, the branch name, the spec folder). Do not invent ticket numbers; if none exists, say "no ticket".
 - A migration, new env var, changed config or new dependency always gets a line.
@@ -90,16 +90,16 @@ Write the body to a file with the Write tool (heavy quoting breaks shell heredoc
 
 1. If the branch has no upstream or is ahead, push it: `git push -u origin <branch>` (never force; if the push is rejected because the remote moved, stop and report, do not force).
 2. Create the PR:
-   `gh pr create --base <base> --head <branch> --title "<title>" --body-file <file>` plus `--draft` if asked or if the checks were not green, and `--reviewer <login>` only if the user, the project `CLAUDE.md` or the project's skills name a default reviewer. Do not guess a reviewer from the git log.
+   `gh pr create --base <base> --head <branch> --title "<title>" --body-file <file>` plus `--draft` only if asked, and `--reviewer <login>` only if the user, the project `CLAUDE.md` or the project's skills name a default reviewer. Do not guess a reviewer from the git log.
 3. Read the result back: `gh pr view <n> --json number,url,title,baseRefName,headRefName,isDraft,reviewRequests,files` and confirm the base, head, title, draft state and the file count match what you meant. Fix the description with `gh pr edit` if something is off.
 
 ## 6. Final message
 
-Short: the PR link, base and head branches, draft or ready, the reviewer if any, a line on what was checked and what was not, and anything the user must do next (decisions, data checks, a baseline run, a ticket update). Remind them that the PR is not merged and that merging is for the reviewer or named merger. If the project has a skill for answering reviews, mention `resolve-pr-suggestions`.
+Short: the PR link, base and head branches, draft or ready, the reviewer if any, a line saying no checks were run by this skill, and anything the user must do next (decisions, data checks, a baseline run, a ticket update). Remind them that the PR is not merged and that merging is for the reviewer or named merger. If the project has a skill for answering reviews, mention `resolve-pr-suggestions`.
 
 ## Rules of thumb
 
 - A PR holds what its title says, nothing more. Unrelated files are removed before review, not explained after.
-- The description is for a reviewer who has not seen this conversation: say what, why, how it was checked, and what is left.
+- The description is for a reviewer who has not seen this conversation: say what, why, what is on record about its checks, and what is left.
 - Never open a PR that contains a secret without telling the user first.
 - Never merge. Never force-push.

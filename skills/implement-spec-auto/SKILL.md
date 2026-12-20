@@ -24,6 +24,8 @@ Apply this ladder to everything that comes up, from the first file read to the l
 | Something failed and may be recoverable | Diagnose and fix it (section 3b). |
 | It needs something outside your reach, or a safeguard forbids it | Try every safe alternative, record it as blocked, **carry on with everything else**. |
 
+- **The target is every line of `tasks.md` ticked**, the Definition of Done included. "Blocked" is the last resort, not a way to finish: it is allowed only for something that could not have been known or granted at the preflight (section 1, step 10) and that no safe alternative covers.
+- **The one exception to asking is that preflight.** It happens once, before the first wave. After it:
 - Never call `AskUserQuestion`, never enter plan mode, never write "shall I", "do you want", "let me know" or a question in any message of this run.
 - Do not end your turn between tasks, waves or phases, and do not post a progress summary that waits for a reply. Start the next step in the same turn. While a background command or agent runs, do other independent work; if there is none, wait for it.
 - One blocked item never stops the run. The run ends only when section 5's completion check finds no requirement that you can still move forward.
@@ -56,6 +58,8 @@ Granted only by a flag:
 
 Without `--pr` or `--jira`, no PR or Jira comment is made: the report lists what is ready to run and the commands.
 
+**Approved test environments.** A shared non-production service that the project's own tests need (for example a development or QA sign-in tenant) may be used for automated test data only when the user has approved it by name, at the preflight or in a saved memory or project setting. The run sets it for its own commands (shell variables, never by writing `.env` files), uses only the project's test runner, confirms the runner's clean-up and lists anything left behind. This approval never covers production, real users' data, or anything the project's rules forbid outright.
+
 Never, even if a task seems to need it: push anything to `DEVELOPMENT` (only the user can allow that, outside this run), merge (and never into `DEVELOPMENT`), transition or assign tickets, delete branches or data, run any data change in write mode against QA, staging or production, use real credentials, spend money on cloud resources, message people (Slack, email), weaken a security control or a test to get a pass, or touch files outside the repo and the report. Do the rest of the task, then list the forbidden step in the report.
 
 ## 1. Start
@@ -68,7 +72,9 @@ Never, even if a task seems to need it: push anything to `DEVELOPMENT` (only the
 6. **Read everything:** `README.md`, `requirements.md`, `design.md`, `tasks.md`, the estimate and any run report, and the code they touch. If the spec came from a ticket, re-fetch it; drift in acceptance criteria is recorded in the report, not a reason to stop.
 7. **Requirement ledger.** List every acceptance criterion, functional and non-functional requirement and task, each with the tasks that build it and how it will be proven. This ledger is what "complete" is measured against. Start the report file (section 6) with it now.
 8. **Plan.** If `tasks.md` is missing, or a requirement has no task, write the missing tasks into `tasks.md` (owner tag, FR/AC reference, verification command) and go on.
+   **`tasks.md` must be fully automated:** every `- [ ] n.n` line is something the run can do and prove by itself, with a `Verify:` command (or a named test or file check) on it. Rewrite a line that says "manually", "owner confirms", "review with" or has no way to be proven: automate the check, move a human-only check to `qa-checklist.md`, or move an owner decision to the decision log. Never drop a requirement this way. Definition of Done boxes are ticked by the run from the same commands.
 9. **Environment and baseline.** Run the baseline (tasks.md section 0) and record it. A missing test environment (for example a database without migrated tables) is yours to build from local throwaway resources, never the developer's own database or a shared one. Failures that exist before your changes are recorded as pre-existing.
+10. **Preflight: get everything the last task needs, before the first one.** For every `Verify:` command and environment note in `tasks.md`, check now that it can run here: tools and runtime versions, free ports, databases, env settings (names only, never print values), and guards in the test runners (read them). Run a cheap probe where there is one. Look first for an existing answer: the project's `CLAUDE.md`, saved memory, local env settings, an earlier run report. If something is still missing that only the user can grant (a tenant or account approval, a credential), ask **once**, all items in one `AskUserQuestion`, each with the exact consequence and a "leave it out" choice. Save the approvals (never secrets) to memory so later runs do not ask. Then start; no further questions. If nothing is missing, say nothing and start.
 
 ## 2. Open questions and decisions
 
@@ -124,7 +130,8 @@ Send every Critical, High, blocker and important finding back to the owning agen
 1. **Run everything** the project defines: the full unit and integration suites, the spec's end-to-end and API checks (`qa-engineer` writes and runs them; it reports bugs and does not fix product code), lint, type check, build, and migration up (and down where supported) on a throwaway database. Route each real bug to its owner and re-run. Re-run the fast regression commands yourself and compare with the agent's counts. Compare every failure with the baseline.
 2. **Walk the ledger.** For every requirement and acceptance criterion, find the code that does it and the test or recorded run that proves it, frontend and backend both. A tick is not proof. Give each one verdict: **Verified**, **Built, not verified** (say what could not run), **Not built**, or **Outside the ticket**.
 3. **Close the gaps.** Anything not Verified that you can still move forward goes back to section 3 as a new task. Repeat sections 3 to 5 until a full pass of the ledger finds nothing more you can do.
-4. **Status.** Only then update the spec README and Definition of Done to what is true. "Complete" requires every in-scope requirement Verified. Otherwise write "Implemented, <n> items blocked" and name them. Never tick or claim anything that is partial, untested or only checked with a fake where the requirement needs the real service.
+4. **No open lines.** Before reporting, count `- [ ]` and `- [~]` in `tasks.md`. Each one left is either done now (go back to section 3) or has a note under it naming what outside the run prevents it. Passing with a fake or a stand-in does not count while the real environment is approved and reachable.
+5. **Status.** Only then update the spec README and Definition of Done to what is true. "Complete" requires every in-scope requirement Verified. Otherwise write "Implemented, <n> items blocked" and name them. Never tick or claim anything that is partial, untested or only checked with a fake where the requirement needs the real service.
 
 ## 6. Report (kept from the start, final version even if the run fails midway)
 
